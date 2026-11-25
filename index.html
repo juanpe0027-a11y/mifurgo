@@ -1,0 +1,1104 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A2540">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<title>Mi Furgo</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mi Furgo">
+<style>
+  :root{
+    /* ---- Estilo náutico ---- */
+    --bg:#0A2540; --side:#071B30; --card:#123459; --card2:#184170; --line:#1F4A78;
+    --text:#F2F7FC; --muted:#A9C1D9; --blue:#FF8A5B; --blue2:#FF8A5B; --onacc:#2A1206;
+    --title:#8FD3E8; --track:#0E2E50; --sw-off:#2A527F;
+    --cyan:#5EEAD4; --green:#4ADE80; --amber:#FFD166; --red:#FF5C5C; --orange:#FF6B4A;
+    --r:22px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--text);font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  svg{display:block}
+
+  /* ---------- estructura ---------- */
+  .app{display:grid;grid-template-columns:104px 1fr;min-height:100vh}
+  .side{background:var(--side);display:flex;flex-direction:column;align-items:center;padding:20px 0;gap:14px;position:sticky;top:0;height:100vh}
+  .clock{font-size:24px;font-weight:300;margin-bottom:10px}
+  .navbtn{width:84px;padding:10px 0;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--muted);font-size:11px;position:relative}
+  .navbtn.active{color:var(--blue2);background:rgba(255,138,91,.14)}
+  .navbtn .dot{position:absolute;top:6px;right:18px;width:9px;height:9px;border-radius:50%;background:var(--red);display:none}
+  .navbtn .dot.on{display:block}
+
+  main{padding:22px 22px 30px;min-width:0}
+  .page{display:none;animation:fade .25s}
+  .page.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .ptitle{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+  .ptitle h1{font-size:26px;font-weight:800;letter-spacing:.01em;display:flex;align-items:center;gap:10px}
+  .ptitle h1 .logo{width:44px;height:44px;border-radius:11px;flex:none}
+  .side .logo{width:64px;height:64px;border-radius:16px}
+  .btnpc{background:none;border:1px solid var(--line);color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+  :fullscreen .btnpc,.instalada .btnpc{display:none}
+  .ptitle h1{white-space:nowrap}
+  @media (max-width:820px){.btnpc span{display:none}.ptitle h1 .logo{width:36px;height:36px}}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;position:relative;min-width:0}
+  .card h2{font-size:18px;font-weight:700;color:var(--title);margin-bottom:12px}
+  .head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .head h2{margin:0}
+  .sub{color:var(--muted);font-size:13px}
+  .pill{display:inline-flex;align-items:center;gap:8px;background:var(--card2);border-radius:999px;padding:7px 12px;font-size:13px;color:#D6E4F2}
+  .pill i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+  .pill.off i{background:#555;box-shadow:none}
+  .pill.warn i{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+  .pills{display:flex;gap:8px;flex-wrap:wrap}
+
+  .round{width:72px;height:72px;border-radius:50%;background:var(--card2);display:grid;place-items:center;transition:background .2s}
+  .round.on{background:var(--blue);color:var(--onacc)}
+  .round.on.hot{background:var(--orange);color:var(--onacc)}
+  .seg{display:flex;background:var(--card2);border-radius:12px;padding:4px;gap:4px}
+  .seg button{flex:1;padding:9px 14px;border-radius:9px;font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
+  .seg button.sel{background:var(--blue);color:var(--onacc)}
+  .seg.hot button.sel{background:var(--orange)}
+  .switch{width:58px;height:32px;border-radius:999px;background:var(--sw-off);position:relative;transition:background .2s;flex:none}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s}
+  .switch.on{background:var(--blue2)}
+  .switch.on::after{left:29px}
+  .kv{display:grid;grid-template-columns:auto auto;gap:8px 18px;font-size:15px}
+  .kv span:nth-child(odd){color:var(--muted)}
+  .big{font-size:44px;font-weight:300;line-height:1}
+  .stat small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}
+  .stat b{font-size:22px;font-weight:700}
+
+  /* ---------- esfera (nevera / calefacción) ---------- */
+  .dialwrap{display:flex;flex-direction:column;align-items:center;gap:18px}
+  .dial{width:min(280px,72vw);aspect-ratio:1;border-radius:50%;position:relative;display:grid;place-items:center;text-align:center;transition:filter .3s,box-shadow .3s}
+  .dial.cold{background:radial-gradient(circle at 50% 30%,#8BF0FF 0%,#2BB3E6 38%,#1668A8 70%,#0B2F57 100%);box-shadow:0 0 40px rgba(43,179,230,.3),inset 0 -20px 40px rgba(0,0,0,.35)}
+  .dial.cold.max{background:radial-gradient(circle at 50% 30%,#C8FBFF 0%,#3CCBF2 35%,#1A7FC4 70%,#0B3566 100%)}
+  .dial.hot{background:radial-gradient(circle at 50% 25%,#FFC09A 0%,#FF8A5B 35%,#D9533C 68%,#6E2338 100%);box-shadow:0 0 40px rgba(255,138,91,.3),inset 0 -20px 40px rgba(0,0,0,.35)}
+  .dial.off{filter:grayscale(1) brightness(.45);box-shadow:none}
+  .dial .val{font-size:clamp(52px,14vw,80px);font-weight:600;line-height:1}
+  .dial .lbl{font-size:12px;opacity:.85;text-transform:uppercase;letter-spacing:1.5px;margin-top:6px}
+  .dial .plus,.dial .minus{position:absolute;left:50%;transform:translateX(-50%);width:76px;height:50px;border-radius:12px;font-size:36px;font-weight:300;display:grid;place-items:center}
+  .dial .plus{top:8px}.dial .minus{bottom:8px}
+  .dial .plus:active,.dial .minus:active{background:rgba(255,255,255,.14)}
+  .ctrlrow{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap}
+
+  /* ---------- batería ---------- */
+  .conex{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:-6px 0 10px}
+  .cx{display:inline-flex;align-items:center;gap:7px;background:var(--side);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:13px;color:var(--text)}
+  .cx i{width:10px;height:10px;border-radius:50%;background:#6B7C8F}
+  .cx.ok i{background:var(--green);box-shadow:0 0 8px var(--green)}
+  .cx.mal i{background:var(--red);box-shadow:0 0 8px var(--red)}
+  .cx.medio i{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+  .regtabla{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;margin-top:12px}
+  .regtabla th{color:var(--muted);font-weight:500;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+  .regtabla td{text-align:right;padding:7px 4px;border-bottom:1px solid var(--line)}
+  .regtabla th:first-child,.regtabla td:first-child{text-align:left}
+  .regtabla .mas{color:var(--green)} .regtabla .menos{color:var(--orange)}
+  .regmas{display:block;margin:10px auto 0;padding:8px 16px;border-radius:9px;background:var(--card2);color:var(--text);font-weight:600;font-size:14px}
+  .regvacio{color:var(--muted);font-size:14px;line-height:1.6;padding:18px 0}
+  .solrow{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+  .solbig{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:110px}
+  .solbig b{font-size:44px;font-weight:300;line-height:1}
+  .solbig small{color:var(--muted);font-size:13px}
+  .solbar{height:8px;border-radius:4px;background:var(--track);overflow:hidden;width:110px}
+  .solbar span{display:block;height:100%;background:var(--amber);border-radius:4px}
+  .gtit{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin:10px 0 4px}
+  .gtit b{color:var(--text);font-weight:600}
+  .gcv{display:block;width:100%;height:120px;touch-action:pan-y;cursor:crosshair}
+  .gtip{position:absolute;pointer-events:none;background:var(--side);border:1px solid var(--line);border-radius:10px;
+    padding:6px 10px;font-size:13px;white-space:nowrap;display:none;z-index:2}
+  .gtip small{color:var(--muted);display:block}
+  .battrow{display:flex;gap:22px;align-items:stretch}
+  .batt{width:60px;height:190px;border-radius:14px;background:var(--track);position:relative;overflow:hidden;flex:none}
+  .batt .fill{position:absolute;bottom:0;left:0;right:0;background:var(--green);transition:height .6s,background .3s}
+  .pinfo{display:flex;flex-direction:column;justify-content:center;gap:14px}
+
+  /* ---------- mini tarjetas de inicio ---------- */
+  .mini{background:var(--card2);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;text-align:left}
+  .mini small{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1px}
+  .mini b{font-size:28px;font-weight:700}
+  .mini .bar1{height:8px;background:var(--track);border-radius:6px;overflow:hidden}
+  .mini .bar1 span{display:block;height:100%;border-radius:6px;transition:width .5s}
+
+  /* ---------- agua ---------- */
+  .tanks{display:flex;gap:28px;align-items:flex-end;justify-content:center}
+  .tank{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .tank .pct{font-size:22px}
+  .tank .bar{width:80px;height:230px;background:var(--track);border-radius:12px;overflow:hidden;display:flex;flex-direction:column-reverse;gap:5px}
+  .tank .bar span{flex:1;transition:background .4s}
+  .tank.fresh .bar span.f{background:var(--cyan)}
+  .tank.grey .bar span.f{background:#d6d9de}
+  .tank.grey.alert .bar span.f{background:var(--amber)}
+  .tank .name{font-size:18px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+  .row:first-child{border-top:0}
+  .row .t{font-size:16px}
+  .row .d{font-size:12px;color:var(--muted)}
+
+  /* ---------- luces ---------- */
+  .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+  .light{aspect-ratio:1/1.05;border-radius:16px;background:var(--card2);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:16px;text-align:left;font-size:17px;color:var(--text);transition:background .2s}
+  .light.on{background:var(--blue);color:var(--onacc)}
+  .light.on svg{color:var(--onacc)}
+  .light small{display:block;font-size:12px;opacity:.7;margin-top:2px}
+
+  /* ---------- cámaras ---------- */
+  .cgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .cam{border-radius:16px;overflow:hidden;background:#000;position:relative;aspect-ratio:16/9;cursor:pointer}
+  .cam canvas{width:100%;height:100%;display:block}
+  .cam .real{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;background:#000}
+  .cam .pausa{position:absolute;inset:0;display:none;place-items:center;text-align:center;background:rgba(0,0,0,.7);font-size:15px;padding:16px;z-index:2}
+  .cam .pausa b{display:block;font-size:18px;margin-bottom:6px}
+  .modal .cam .real{object-fit:contain}
+  .cam .tag{position:absolute;left:10px;bottom:10px;font-size:13px;background:rgba(0,0,0,.6);padding:4px 10px;border-radius:8px}
+  .cam .live{position:absolute;top:10px;left:10px;font-size:11px;font-weight:700;letter-spacing:1px;background:var(--red);padding:3px 8px;border-radius:6px}
+  .cam .ts{position:absolute;top:10px;right:10px;font-size:11px;font-family:ui-monospace,Consolas,monospace;opacity:.8}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;place-items:center;z-index:50;padding:16px}
+  .modal.open{display:grid}
+  .modal .cam{width:min(1000px,100%);cursor:default}
+  .modal .x{position:absolute;top:16px;right:16px;width:46px;height:46px;border-radius:50%;background:var(--card2);font-size:22px}
+
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--card2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;transition:.3s;z-index:60;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .tabbar{display:none}
+
+  /* ---------- móvil ---------- */
+  @media (max-width:820px){
+    .app{grid-template-columns:1fr}
+    .side{display:none}
+    main{padding:14px 14px 100px}
+    .ptitle h1{font-size:22px}
+    .g2,.g3{grid-template-columns:1fr}
+    .g3.keep,.g2.keep{grid-template-columns:repeat(3,1fr);gap:10px}
+    .g2.keep{grid-template-columns:1fr 1fr}
+    .card{padding:16px}
+    .mini b{font-size:22px}
+    .tank .bar{width:70px;height:190px}
+    .cgrid{grid-template-columns:1fr}
+    .lgrid{grid-template-columns:1fr 1fr}
+    .tabbar{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;background:var(--side);border-top:1px solid var(--line);padding:8px 2px calc(8px + env(safe-area-inset-bottom));z-index:40}
+    .tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--muted);position:relative}
+    .tabbar button.active{color:var(--blue2)}
+    .tabbar .dot{position:absolute;top:-2px;right:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:var(--red);display:none}
+    .tabbar .dot.on{display:block}
+  }
+
+  /* ---------- MODO LIGERO (pantalla de la furgo, lenta) ---------- */
+  .ligera *{animation:none!important;transition:none!important;box-shadow:none!important;text-shadow:none!important;filter:none!important}
+  .ligera .dial.cold{background:#1E6FA8!important}
+  .ligera .dial.hot{background:#C65A35!important}
+  .ligera .dial.off{background:#2A3F55!important}
+  .ligera .pill i{box-shadow:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"><img class="logo" src="logo.svg" alt="Logo de la furgo"><div class="clock" id="clock">--:--</div></aside>
+
+  <main>
+    <div class="conex" id="conex" aria-live="polite">
+      <span class="cx" id="cxNet" title="Conexión de esta pantalla a internet"><i></i>Internet</span>
+      <span class="cx" id="cxNev" title="ESP de la nevera"><i></i>Nevera</span>
+      <span class="cx" id="cxPi" title="Raspberry: cámaras y vigilancia"><i></i>Cámaras</span>
+    </div>
+    <!-- ============ 1. BATERÍA · NIVELES · TEMPERATURA ============ -->
+    <section class="page" id="p-inicio">
+      <div class="ptitle"><h1><img class="logo" src="logo.svg" alt="">Mi Furgo</h1>
+        <div class="pills"><button class="btnpc" id="btnInstalar" style="background:var(--blue);color:var(--onacc);border-color:transparent">📲<span> Instalar</span></button><button class="btnpc" id="btnPantalla" aria-label="Pantalla completa">⛶<span> Pantalla completa</span></button></div>
+      </div>
+      <div class="grid g2">
+        <div class="card">
+          <div class="head"><h2>Batería auxiliar</h2><span class="sub" id="chgState">--</span></div>
+          <div class="battrow">
+            <div class="batt"><div class="fill" id="battFill"></div></div>
+            <div class="pinfo">
+              <div class="big" id="soc">--%</div>
+              <div class="kv">
+                <span>Voltaje</span><b id="bV">--</b>
+                <span>Corriente</span><b id="bA">--</b>
+                <span>Potencia</span><b id="bW">--</b>
+                <span>Autonomía</span><b id="bH">--</b>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <h2>Temperaturas</h2>
+            <div class="grid g3 keep">
+              <button class="mini" data-go="calefaccion"><small>Interior</small><b id="iIn">--</b></button>
+              <button class="mini"><small>Exterior</small><b id="iOut">--</b></button>
+              <button class="mini" data-go="nevera"><small>Nevera</small><b id="iFr">--</b></button>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Niveles de agua</h2>
+            <div class="grid g2 keep">
+              <button class="mini" data-go="agua"><small>Limpia</small><b id="iFresh">--</b><div class="bar1"><span id="iFreshBar" style="background:var(--cyan)"></span></div></button>
+              <button class="mini" data-go="agua"><small>Sucia</small><b id="iGrey">--</b><div class="bar1"><span id="iGreyBar"></span></div></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Placas solares (regulador EPEVER por RS485) -->
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card">
+          <div class="head"><h2>Placas solares</h2><span class="pill off" id="solPill"><i></i>Sin datos</span></div>
+          <div class="solrow">
+            <div class="solbig"><b id="solW">--</b><small>vatios ahora</small><div class="solbar"><span id="solBar"></span></div><small id="solPct">--</small></div>
+            <div class="kv">
+              <span>Voltaje placas</span><b id="solPV">--</b>
+              <span>Corriente de carga</span><b id="solA">--</b>
+              <span>Estado de carga</span><b id="solEst">--</b>
+              <span>Producido hoy</span><b id="solHoy">--</b>
+              <span>Temperatura regulador</span><b id="solT">--</b>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="head"><h2>Gráficas</h2><div class="seg" id="graSeg"><button data-g="hoy" class="sel">Hoy</button><button data-g="semana">7 días</button></div></div>
+          <div id="graHoy">
+            <div class="gtit"><span>Producción solar (W)</span><b id="gSolMax"></b></div>
+            <canvas class="gcv" id="gSol" aria-label="Gráfica de producción solar de hoy"></canvas>
+            <div class="gtit"><span>Batería (V)</span><b id="gBatAhora"></b></div>
+            <canvas class="gcv" id="gBat" aria-label="Gráfica del voltaje de la batería de hoy"></canvas>
+          </div>
+          <div id="graSem" hidden>
+            <div class="gtit"><span>Energía solar por día (kWh)</span><b id="gDiasTot"></b></div>
+            <canvas class="gcv" id="gDias" style="height:200px" aria-label="Gráfica de energía solar de los últimos 7 días"></canvas>
+          </div>
+          <div class="gtip" id="gTip"></div>
+        </div>
+      </div>
+      <!-- Consumo de los equipos de control (estimado, a 12 V) -->
+      <div class="card" style="margin-top:16px">
+        <div class="head"><h2>Consumo de los equipos</h2><span class="sub">aproximado</span></div>
+        <div class="kv" id="consumo">
+          <span>Raspberry (cámaras)</span><b id="cRpi">—</b>
+          <span>ESP de la nevera</span><b id="cEsp">—</b>
+          <span>Total al día</span><b id="cTot">—</b>
+        </div>
+        <p class="sub" style="margin-top:10px">Calculado, no medido: Raspberry 3B unos 0,22 A y el ESP unos 0,04 A, tomados de la batería de 12 V. Sin contar la nevera.</p>
+      </div>
+      <!-- Registro de la batería: el ESP de la nevera guarda 14 días por horas;
+           la Raspberry lo guarda todo en su base de datos -->
+      <div class="card" style="margin-top:16px">
+        <div class="head"><h2>Registro de la batería</h2></div>
+        <div class="seg" id="regSeg" style="margin-bottom:12px"><button data-d="2">48 h</button><button data-d="7" class="sel">7 días</button><button data-d="30">30 días</button></div>
+        <div id="regVacio" class="regvacio">Todavía no hay registro. El ESP de la nevera apunta el voltaje cada hora y guarda 14 días aunque la Raspberry esté apagada; la Raspberry lo guarda todo en su base de datos.</div>
+        <div id="regDatos" hidden>
+          <div class="gtit"><span>Voltaje por hora (media, y franja entre mínimo y máximo)</span><b id="regAhora"></b></div>
+          <p class="sub" id="regSub" style="margin:-4px 0 8px"></p>
+          <canvas class="gcv" id="gReg" style="height:170px" aria-label="Gráfica del voltaje de la batería por horas"></canvas>
+          <div style="overflow-x:auto">
+            <table class="regtabla" id="regTabla"><thead><tr><th>Día</th><th>Mín</th><th>Máx</th><th>Cargado</th><th>Gastado</th></tr></thead><tbody></tbody></table>
+          </div>
+          <button class="regmas" id="regMas" hidden>Ver más días</button>
+          <div id="regMeses" hidden>
+            <div class="gtit" style="margin-top:18px"><span>Por meses</span></div>
+            <div style="overflow-x:auto">
+              <table class="regtabla" id="regTablaMes"><thead><tr><th>Mes</th><th>Días</th><th>Cargado</th><th>Gastado</th><th>Solar</th></tr></thead><tbody></tbody></table>
+            </div>
+          </div>
+          <p class="sub" style="margin-top:10px">Cargado y gastado son aproximados: se calculan solo con el voltaje (batería de 300 Ah). Para medirlo exacto hace falta el cable del regulador o un medidor de corriente.</p>
+        </div>
+        <div class="gtip" id="regTip"></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="head"><h2>Avisos</h2></div>
+        <div id="alertList" class="sub" style="font-size:15px;line-height:1.7"></div>
+      </div>
+      <!-- ESP32-CAM real (estado por internet) -->
+      <div class="card" style="margin-top:16px">
+        <div class="head"><h2>Vigilancia y cámaras</h2><span class="pill off" id="espState"><i></i>Buscando…</span></div>
+        <div class="grid g2">
+          <div class="kv">
+            <span>Estado</span><b id="espVig">—</b>
+            <span>Último aviso</span><b id="espAviso">—</b>
+            <span>Red wifi (cámara 1)</span><b id="espRed">—</b>
+            <span>Señal (cámara 1)</span><b id="espSenal">—</b>
+            <span>Encendida desde hace</span><b id="espUp">—</b>
+          </div>
+          <div class="row" style="border:0;padding:0"><div><div class="t">Vigilancia</div><div class="d" id="espLedTxt">Graba en la tarjeta y te avisa si hay movimiento</div></div><button class="switch" id="espLed" aria-label="Activar o desactivar la vigilancia"></button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 2. CALEFACCIÓN ============ -->
+    <section class="page" id="p-calefaccion">
+      <div class="ptitle"><h1>Calefacción</h1><span class="pill" id="hState"><i></i>--</span></div>
+      <div class="grid g2">
+        <div class="card dialwrap">
+          <div class="seg hot" id="hModeSeg" style="width:100%;max-width:340px">
+            <button data-m="termo">Termostato</button><button data-m="nivel">Potencia fija</button>
+          </div>
+          <div class="dial hot" id="hDial">
+            <button class="plus" id="hPlus" aria-label="Subir">+</button>
+            <div><div class="val" id="hVal">--</div><div class="lbl" id="hLbl">--</div></div>
+            <button class="minus" id="hMinus" aria-label="Bajar">–</button>
+          </div>
+          <div class="ctrlrow">
+            <button class="round" id="hPower" aria-label="Encender o apagar"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1011.4 0"/></svg></button>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <h2>Datos</h2>
+            <div class="kv">
+              <span>Temperatura interior</span><b id="hIn">--</b>
+              <span>Temperatura exterior</span><b id="hOut">--</b>
+              <span>Temperatura del calentador</span><b id="hCase">--</b>
+              <span>Voltaje</span><b id="hVolt">--</b>
+              <span>Estado</span><b id="hSt">--</b>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Programación</h2>
+            <div class="row"><div><div class="t">Encender por la mañana</div><div class="d">Todos los días a las 07:00</div></div><button class="switch" data-sw="prog1"></button></div>
+            <div class="row"><div><div class="t">Apagar por la noche</div><div class="d">Todos los días a las 00:30</div></div><button class="switch on" data-sw="prog2"></button></div>
+            <div class="row"><div><div class="t">Apagar si la batería baja</div><div class="d">Por debajo de 12,2 V</div></div><button class="switch on" data-sw="prog3"></button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3. NEVERA ============ -->
+    <section class="page" id="p-nevera">
+      <div class="ptitle"><h1>Nevera Vevor 55 L</h1><span class="pill off" id="fState"><i></i>Sin conexión</span></div>
+      <div class="grid g2">
+        <div class="card dialwrap">
+          <div class="seg" id="fModeSeg" style="width:100%;max-width:340px">
+            <button data-m="ECO">Ahorro</button><button data-m="MAX">Máximo</button>
+          </div>
+          <div class="dial cold" id="fDial">
+            <button class="plus" id="fPlus" aria-label="Subir">+</button>
+            <div><div class="val" id="fTemp">--</div><div class="lbl">dentro · objetivo <span id="fTgt">--</span>°</div></div>
+            <button class="minus" id="fMinus" aria-label="Bajar">–</button>
+          </div>
+          <div class="ctrlrow">
+            <button class="round" id="fPower" aria-label="Encender o apagar"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1011.4 0"/></svg></button>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <h2>Datos</h2>
+            <div class="kv">
+              <span>Temperatura dentro</span><b id="fIn">--</b>
+              <span>Temperatura objetivo</span><b id="fTgt2">--</b>
+              <span>Voltaje de entrada</span><b id="fVolt">--</b>
+              <span>Modo</span><b id="fMode">--</b>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Protección de batería</h2>
+            <p class="sub" style="margin-bottom:12px">La nevera se apaga sola si el voltaje baja de este nivel.</p>
+            <div class="seg" id="protSeg">
+              <button data-p="L">Baja<br><small>~10,1 V</small></button>
+              <button data-p="M">Media<br><small>~11,4 V</small></button>
+              <button data-p="H">Alta<br><small>~11,8 V</small></button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="row"><div><div class="t">Bloquear el panel de la nevera</div><div class="d">Evita que se toquen los botones</div></div><button class="switch" data-sw="flock"></button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 4. AGUA ============ -->
+    <section class="page" id="p-agua">
+      <div class="ptitle"><h1>Agua</h1></div>
+      <div class="grid g2">
+        <div class="card">
+          <div class="tanks">
+            <div class="tank fresh"><div class="pct" id="freshPct">--</div><div class="bar" id="freshBar"></div><div class="name">Limpia</div></div>
+            <div class="tank grey" id="greyTank"><div class="pct" id="greyPct">--</div><div class="bar" id="greyBar"></div><div class="name">Sucia</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Controles</h2>
+          <div class="row"><div><div class="t">Bomba de agua</div><div class="d">Grifos y ducha</div></div><button class="switch on" data-sw="pump"></button></div>
+          <div class="row"><div><div class="t">Agua caliente</div><div class="d">Calentador del depósito</div></div><button class="switch" data-sw="boiler"></button></div>
+          <div class="row"><div><div class="t">Aviso de agua sucia</div><div class="d">Avisar cuando pase del 80 %</div></div><button class="switch on" data-sw="greyAlert"></button></div>
+          <div class="row"><div><div class="t">Aviso de agua limpia</div><div class="d">Avisar cuando baje del 20 %</div></div><button class="switch on" data-sw="freshAlert"></button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 5. CÁMARAS ============ -->
+    <section class="page" id="p-camaras">
+      <div class="ptitle"><h1>Cámaras</h1>
+        <div class="seg" id="calidadSeg" style="min-width:210px"><button data-q="ahorro">Ahorro</button><button data-q="normal">Normal</button></div></div>
+      <p class="sub" id="consumoTxt" style="margin:-6px 0 12px">Toca una cámara para verla en grande</p>
+      <div class="cgrid" id="cgrid"></div>
+    </section>
+
+    <!-- ============ 6. LUCES ============ -->
+    <section class="page" id="p-luces">
+      <div class="ptitle"><h1>Luces</h1><button class="pill" id="allOff">Apagar todas</button></div>
+      <div class="lgrid" id="lgrid"></div>
+    </section>
+  </main>
+</div>
+
+<nav class="tabbar" id="tabbar"></nav>
+
+<div class="modal" id="modal"><button class="x" id="mClose" aria-label="Cerrar">✕</button><div class="cam" id="mCam"><canvas id="mCanvas" width="960" height="540"></canvas><video class="real" id="mImg" muted playsinline></video><span class="live">EN DIRECTO</span><span class="tag" id="mTag"></span><span class="ts" id="mTs"></span></div></div>
+<div class="toast" id="toast"></div>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"></script>
+<div id="instalar" hidden style="position:fixed;left:12px;right:12px;bottom:84px;z-index:50;background:var(--blue);color:var(--onacc);border-radius:14px;padding:14px 16px;gap:12px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)">
+  <b style="flex:1">Poner Mi Furgo en la pantalla de inicio</b>
+  <button id="instalarSi" style="background:var(--onacc);color:var(--blue);border-radius:10px;padding:9px 14px;font-weight:700">Instalar</button>
+  <button id="instalarNo" aria-label="Cerrar" style="color:var(--onacc);font-size:20px;padding:4px 8px">×</button>
+</div>
+<script>
+/* la app se ofrece sola para instalarse (con el icono de la furgo) */
+let avisoInstalar=null;
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();avisoInstalar=e;
+  const b=document.getElementById('instalar');b.hidden=false;b.style.display='flex'});
+/* botón fijo "Instalar": se oculta si la app ya está instalada */
+if(matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches)document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('btnInstalar');if(b)b.remove()});
+document.addEventListener('click',async e=>{
+  if(e.target.closest&&e.target.closest('#btnInstalar')){
+    if(avisoInstalar){avisoInstalar.prompt();await avisoInstalar.userChoice;avisoInstalar=null;return}
+    alert(location.protocol!=='https:'
+      ?'Para instalarla con el icono de la furgo, abre esta dirección en Chrome (con Tailscale activado): https://furgo-cerebro.tail7146d0.ts.net y vuelve a pulsar Instalar.'
+      :'Pulsa el menú ⋮ de Chrome (arriba a la derecha) y elige "Instalar aplicación" o "Añadir a pantalla de inicio".');return}
+  if(e.target.id==='instalarSi'&&avisoInstalar){avisoInstalar.prompt();await avisoInstalar.userChoice;avisoInstalar=null}
+  if(e.target.id==='instalarSi'||e.target.id==='instalarNo'){const b=document.getElementById('instalar');b.hidden=true;b.style.display='none'}});
+</script>
+
+<script>
+/* Modo ligero: se activa solo al abrir desde la pantalla de la furgo (192.168.1.250)
+   o añadiendo ?ligera a la dirección. */
+if(location.hostname==='192.168.1.250'||/[?&]ligera/.test(location.search))document.documentElement.classList.add('ligera');
+const LIGERA=document.documentElement.classList.contains('ligera');
+/* Pantalla completa: se activa sola al primer toque (el navegador exige un toque)
+   y con el botón. Si la app está instalada en el escritorio ya va a pantalla completa. */
+(function(){
+  const raiz=document.documentElement;
+  if(matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches)raiz.classList.add('instalada');
+  const pedir=()=>{
+    if(document.fullscreenElement||raiz.classList.contains('instalada'))return;
+    const f=raiz.requestFullscreen||raiz.webkitRequestFullscreen;
+    if(f)try{const r=f.call(raiz,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}
+  };
+  document.addEventListener('click',pedir,{capture:true});
+  document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('btnPantalla');if(b)b.addEventListener('click',pedir)});
+})();
+</script>
+<script>
+/* ======================================================
+   MAQUETA — datos simulados.
+   Más adelante cada valor vendrá de Home Assistant.
+   ====================================================== */
+const $=id=>document.getElementById(id);
+const S={
+  inside:null, out:null,   /* sin sensor todavía */
+  heater:{on:false, mode:'termo', target:21, level:5, caseT:20, state:'Apagada'},
+  fridge:{on:true, mode:'ECO', target:4, temp:6.8, volt:12.9, prot:'M'},
+  water:{fresh:null, grey:null},   /* sin sensor todavía (panel CBE) */
+  batt:{v:13.12, a:-3.4, capAh:300},
+  sw:{pump:true, boiler:false, greyAlert:true, freshAlert:true, prog1:false, prog2:true, prog3:true, flock:false},
+  lights:[
+    {name:'Techo', on:true},{name:'Cocina', on:false},{name:'Cama', on:true},
+    {name:'Puerta lateral', on:false},{name:'Toldo exterior', on:false},{name:'Suelo', on:false},
+  ],
+  cams:[
+    {name:'Cámara 1', hue:210, real:true, id:'cam1'},{name:'Cámara 2', hue:30, real:true, id:'cam2'},
+  ]
+};
+const fmt=(n,d=1)=>n.toFixed(d).replace('.',',');
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2000)}
+
+/* ---------- páginas y navegación ---------- */
+const ic={
+  inicio:'<path d="M7 7h10v13H7z"/><path d="M10 4h4v3h-4z"/><path d="M10 11h4M10 15h4"/>',
+  calefaccion:'<path d="M8 3c-2 3 2 4 0 7M12 3c-2 3 2 4 0 7M16 3c-2 3 2 4 0 7"/><rect x="3" y="13" width="18" height="7" rx="2"/>',
+  nevera:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 9h14M8 5v2M8 12v3"/>',
+  agua:'<path d="M12 2.5S5 10 5 14.5a7 7 0 0014 0C19 10 12 2.5 12 2.5z"/>',
+  camaras:'<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/>',
+  luces:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0012 3z"/>'
+};
+const pages=[['inicio','Batería'],['calefaccion','Calefacción'],['nevera','Nevera'],['agua','Agua'],['camaras','Cámaras'],['luces','Luces']];
+function navBtn(cls,[id,label],size){return `<button class="${cls}" data-go="${id}"><svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${ic[id]}</svg>${label}${id==='inicio'?'<span class="dot"></span>':''}</button>`}
+$('side').insertAdjacentHTML('beforeend',pages.map(p=>navBtn('navbtn',p,28)).join(''));
+$('tabbar').innerHTML=pages.map(p=>navBtn('',p,22)).join('');
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='p-'+id));
+  document.querySelectorAll('[data-go]').forEach(b=>{if(b.closest('#side,#tabbar'))b.classList.toggle('active',b.dataset.go===id)});
+  window.scrollTo(0,0);
+  try{localStorage.setItem('furgoPage',id)}catch(e){}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+let start='inicio';try{start=localStorage.getItem('furgoPage')||'inicio'}catch(e){}
+go(start);
+
+/* deslizar el dedo para cambiar de página */
+let tx=null,ty=null;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{if(tx===null||$('modal').classList.contains('open'))return;
+  const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;
+  if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){
+    const cur=pages.findIndex(p=>$('p-'+p[0]).classList.contains('active'));
+    const n=cur+(dx<0?1:-1);if(n>=0&&n<pages.length)go(pages[n][0]);
+  }});
+
+/* ---------- interruptores genéricos ---------- */
+const swNames={pump:'Bomba de agua',boiler:'Agua caliente',greyAlert:'Aviso de agua sucia',freshAlert:'Aviso de agua limpia',
+  prog1:'Encendido de la mañana',prog2:'Apagado de la noche',prog3:'Apagado por batería baja',flock:'Bloqueo del panel'};
+document.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{const k=b.dataset.sw;S.sw[k]=!S.sw[k];b.classList.toggle('on',S.sw[k]);
+  toast(swNames[k]+(S.sw[k]?': activado':': desactivado'))});
+
+/* ---------- batería (LiFePO4 12 V aprox.) ---------- */
+function socFromV(v){const t=[[12.0,0],[12.8,10],[13.0,30],[13.1,50],[13.2,70],[13.3,90],[13.4,100]];
+  if(v<=t[0][0])return 0;for(let i=1;i<t.length;i++){if(v<=t[i][0]){const[a,b]=[t[i-1],t[i]];return a[1]+(v-a[0])/(b[0]-a[0])*(b[1]-a[1])}}return 100}
+const CAIDA_CABLE=1.0;  /* voltios que se pierden en el cable hasta la nevera */
+function renderBatt(){
+  const b=S.batt;
+  if(!b.desdeNevera){ /* esperando datos reales */
+    $('soc').textContent='—';$('battFill').style.height='0%';
+    ['bV','bA','bW','bH'].forEach(i=>$(i).textContent='—');$('chgState').textContent='Esperando datos…';return}
+  const soc=socFromV(b.v);
+  $('soc').textContent=Math.round(soc)+'%';
+  $('battFill').style.height=soc+'%';
+  $('battFill').style.background=soc<20?'var(--red)':soc<40?'var(--amber)':'var(--green)';
+  if(b.desdeNevera){
+    /* Batería LiFePO4: aún sin medidor propio. Voltaje = el que mide la nevera
+       + 1 V de caída en el cable. Corriente y autonomía: cuando pongamos el medidor. */
+    $('bV').textContent=fmt(b.v,1)+' V';
+    $('bA').textContent='—';$('bW').textContent='—';$('bH').textContent='—';
+    $('chgState').textContent=!nev.esp?'Nevera desconectada: último dato':b.sinCaida?'Medido por la nevera (apagada)':'Estimado: nevera en reposo +'+fmt(CAIDA_CABLE,1)+' V';
+    return}
+  $('bV').textContent=fmt(b.v,2)+' V';
+  $('bA').textContent=(b.a>0?'+':'')+fmt(b.a)+' A';
+  $('bW').textContent=Math.round(b.v*b.a)+' W';
+  $('chgState').textContent=b.a>0.2?'⚡ Cargando':'Descargando';
+  $('bH').textContent=b.a<-0.2?Math.round(soc/100*b.capAh/-b.a)+' h':'—';
+}
+
+/* ---------- calefacción ---------- */
+function renderHeater(){
+  const h=S.heater,termo=h.mode==='termo';
+  $('hDial').classList.toggle('off',!h.on);
+  $('hVal').textContent=termo?h.target+'°':h.level;
+  $('hLbl').textContent=termo?'objetivo'+(S.inside==null?'':' · dentro '+fmt(S.inside)+'°'):'nivel de potencia (1-10)';
+  $('hPower').classList.toggle('on',h.on);$('hPower').classList.add('hot');
+  document.querySelectorAll('#hModeSeg button').forEach(b=>b.classList.toggle('sel',b.dataset.m===h.mode));
+  /* la calefacción aún no está conectada: no se inventan datos */
+  $('hIn').textContent='—';$('hOut').textContent='—';$('hCase').textContent='—';
+  $('hVolt').textContent=S.batt.desdeNevera?fmt(S.batt.v,1)+' V':'—';
+  $('hSt').textContent='Sin conectar';
+  $('hState').lastChild.textContent='Sin conectar';$('hState').classList.add('off');
+}
+$('hPlus').onclick=()=>{const h=S.heater;if(h.mode==='termo')h.target=Math.min(32,h.target+1);else h.level=Math.min(10,h.level+1);renderHeater()};
+$('hMinus').onclick=()=>{const h=S.heater;if(h.mode==='termo')h.target=Math.max(8,h.target-1);else h.level=Math.max(1,h.level-1);renderHeater()};
+$('hPower').onclick=()=>toast('La calefacción todavía no está conectada');
+document.querySelectorAll('#hModeSeg button').forEach(b=>b.onclick=()=>{S.heater.mode=b.dataset.m;renderHeater()});
+
+/* ---------- nevera ---------- */
+function renderFridge(){
+  const f=S.fridge;
+  if(!nev.real){ /* aún no han llegado datos reales: no mostrar números inventados */
+    $('fTemp').textContent='—';$('fTemp').style.fontSize='';
+    $('fTgt').textContent='—';$('fTgt2').textContent='—';$('fIn').textContent='—';$('fVolt').textContent='—';$('fMode').textContent='—';
+    $('fDial').classList.add('off');$('fPower').classList.remove('on');
+    document.querySelectorAll('#fModeSeg button,#protSeg button').forEach(b=>b.classList.remove('sel'));
+    return}
+  $('fTemp').textContent=f.on?fmt(f.temp)+'°':'Apagada';
+  $('fTemp').style.fontSize=f.on?'':'40px';
+  $('fTgt').textContent=f.target;$('fTgt2').textContent=f.target+' °C';
+  $('fIn').textContent=f.on?fmt(f.temp)+' °C':'—';
+  $('fVolt').textContent=fmt(f.volt)+' V';
+  $('fMode').textContent=f.mode==='ECO'?'Ahorro':'Máximo';
+  $('fDial').classList.toggle('off',!f.on);$('fDial').classList.toggle('max',f.mode==='MAX');
+  $('fPower').classList.toggle('on',f.on);
+  document.querySelectorAll('#fModeSeg button').forEach(b=>b.classList.toggle('sel',b.dataset.m===f.mode));
+  document.querySelectorAll('#protSeg button').forEach(b=>b.classList.toggle('sel',b.dataset.p===f.prot));
+}
+/* NEVERA REAL: el ESP32-C3 de la furgo habla con la nevera por Bluetooth y
+   publica sus datos en furgo-CLAVE/nevera/... Las órdenes van a .../cambiar/... */
+/* Clave de la furgo: no va escrita en la página (la página es pública). Se pone
+   una vez en cada aparato (o se abre el enlace con #k=CLAVE) y se queda guardada. */
+const CLAVE=(()=>{const m=location.hash.match(/k=([a-z0-9]+)/i);let k=m?m[1]:null;
+  try{if(m){localStorage.setItem('furgoClave',k);history.replaceState(null,'',location.pathname+location.search)}k=k||localStorage.getItem('furgoClave')}catch(e){}
+  if(!k){k=(prompt('Escribe la clave de tu furgo (solo hace falta la primera vez):')||'').trim().toLowerCase();
+    if(k){try{localStorage.setItem('furgoClave',k)}catch(e){}}}
+  return k||'sin-clave'})();
+const PREF='furgo-'+CLAVE+'/';
+const NEV=PREF+'nevera/';
+const nev={real:false,esp:false,conectada:false,nombre:'',encontrada:''};
+let nevCli=null;
+function nevOrden(campo,valor,txt){
+  if(!nev.real){toast('La nevera aún no está conectada');return false}
+  nevCli.publish(NEV+'cambiar/'+campo,String(valor));toast(txt);return true}
+function nevEstado(){
+  const p=$('fState');
+  const t=!nev.esp?'Sin conexión':!nev.conectada?(nev.nombre?'Buscando la nevera…':'Buscando nevera…'):'Conectada';
+  p.className='pill '+(nev.conectada?'':nev.esp?'warn':'off');p.lastChild.textContent=t}
+$('fPlus').onclick=()=>{const t=Math.min(20,S.fridge.target+1);if(nevOrden('objetivo',t,'Objetivo: '+t+' °C')){S.fridge.target=t;renderFridge()}};
+$('fMinus').onclick=()=>{const t=Math.max(-20,S.fridge.target-1);if(nevOrden('objetivo',t,'Objetivo: '+t+' °C')){S.fridge.target=t;renderFridge()}};
+$('fPower').onclick=()=>{const on=!S.fridge.on;if(nevOrden('encendida',on?'ON':'OFF','Nevera '+(on?'encendiéndose':'apagándose'))){S.fridge.on=on;renderFridge()}};
+document.querySelectorAll('#fModeSeg button').forEach(b=>b.onclick=()=>{if(nevOrden('modo',b.dataset.m,'Modo '+(b.dataset.m==='ECO'?'ahorro':'máximo'))){S.fridge.mode=b.dataset.m;renderFridge()}});
+document.querySelectorAll('#protSeg button').forEach(b=>b.onclick=()=>{const v={L:'BAJA',M:'MEDIA',H:'ALTA'}[b.dataset.p];if(nevOrden('proteccion',v,'Protección de batería: '+b.firstChild.textContent)){S.fridge.prot=b.dataset.p;renderFridge()}});
+function nevMensaje(k,v){
+  const f=S.fridge;
+  if(k==='status'){nev.esp=v==='online';conex.nev=nev.esp;conexRender()}
+  else if(k==='conectada'){nev.conectada=v==='ON'}
+  else if(k==='nombre'){nev.nombre=v}
+  else if(k==='encontrada'){nev.encontrada=v}
+  else if(k==='temperatura'&&v){f.temp=+v;nev.real=true}
+  else if(k==='objetivo'&&v){f.target=Math.round(+v);nev.real=true}
+  else if(k==='voltaje'&&v){f.volt=+v}
+  else if(k==='bateria_v'&&v){S.batt.vEst=+v;S.batt.deEsp=true;renderBatt()}
+  else if(k==='registro'&&v){regMensaje(v)}
+  else if(k==='encendida'&&v){f.on=v==='ON'}
+  else if(k==='modo'&&v){f.mode=v}
+  else if(k==='proteccion'&&v){f.prot={BAJA:'L',MEDIA:'M',ALTA:'H'}[v]||f.prot}
+  else if(k==='bloqueo'&&v){S.sw.flock=v==='ON';const b=document.querySelector('[data-sw="flock"]');if(b)b.classList.toggle('on',S.sw.flock)}
+  else if(k==='aviso'&&v){toast(v)}
+  nevEstado();renderFridge()}
+/* el interruptor de bloqueo manda la orden real */
+(function(){const b=document.querySelector('[data-sw="flock"]');if(!b)return;
+  b.onclick=()=>{const on=!S.sw.flock;if(nevOrden('bloqueo',on?'ON':'OFF','Panel de la nevera '+(on?'bloqueado':'desbloqueado'))){S.sw.flock=on;b.classList.toggle('on',on)}}})();
+nevEstado();
+
+/* ---------- agua ---------- */
+function bars(el,pct,seg=5){el.innerHTML='';const n=Math.round(pct/100*seg);for(let i=0;i<seg;i++){const s=document.createElement('span');if(i<n)s.className='f';el.appendChild(s)}}
+function renderWater(){
+  if(S.water.fresh==null){['freshPct','greyPct','iFresh','iGrey'].forEach(i=>$(i).textContent='—');
+    bars($('freshBar'),0);bars($('greyBar'),0);$('iFreshBar').style.width='0%';$('iGreyBar').style.width='0%';return}
+  const w=S.water,gTxt=w.grey>=95?'Llena':Math.round(w.grey)+'%';
+  $('freshPct').textContent=Math.round(w.fresh)+'%';bars($('freshBar'),w.fresh);
+  $('greyPct').textContent=gTxt;bars($('greyBar'),w.grey);
+  $('greyTank').classList.toggle('alert',w.grey>=80);
+  $('iFresh').textContent=Math.round(w.fresh)+'%';$('iFreshBar').style.width=w.fresh+'%';
+  $('iGrey').textContent=gTxt;$('iGreyBar').style.width=w.grey+'%';
+  $('iGreyBar').style.background=w.grey>=80?'var(--amber)':'#d6d9de';
+}
+
+/* ---------- luces ---------- */
+const bulb='<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0012 3z"/></svg>';
+function renderLights(){
+  const g=$('lgrid');g.innerHTML='';
+  S.lights.forEach(l=>{const b=document.createElement('button');b.className='light'+(l.on?' on':'');
+    b.innerHTML=bulb+'<span>'+l.name+'<small>'+(l.on?'Encendida':'Apagada')+'</small></span>';
+    b.onclick=()=>{l.on=!l.on;renderLights()};g.appendChild(b)});
+}
+$('allOff').onclick=()=>{S.lights.forEach(l=>l.on=false);renderLights();toast('Todas las luces apagadas')};
+
+/* ---------- CÁMARAS ----------
+   Cámaras reales: en la lista se ve una FOTO reciente (unos 15 KB, se
+   renueva cada 30 s mientras estás en esta página). Al tocar una, se abre
+   en grande con VÍDEO EN DIRECTO desde la Raspberry por Tailscale.
+   Solo un vídeo a la vez, solo mientras miras, pausa a los 2 minutos.
+     Ahorro 320×240 · ~20 MB/h (máx. 40)  |  Normal 640×480 · ~40 MB/h (máx. 100) */
+const RASPI_TS_DEFECTO='100.112.219.35';
+/* Si la app se ha abierto desde la Raspberry (por Tailscale o por la wifi de la
+   furgo), se usa esa misma dirección para el vídeo y las fotos. */
+const DESDE_TS=location.protocol==='https:'&&location.hostname.endsWith('.ts.net');
+const DESDE_RASPI=DESDE_TS||(/^https?:$/.test(location.protocol)&&location.port==='8080');
+/* vídeo y fotos: por https (puerto 8443 de Tailscale) si la app se abrió así */
+function vidBase(){return DESDE_TS?'https://'+location.hostname+':8443/':'http://'+raspiIp+':8090/'}
+let raspiIp=DESDE_RASPI?location.hostname:RASPI_TS_DEFECTO;
+const PAUSA_MIN=2, FOTO_CADA=30;
+const vid={hls:null,el:null,url:null,desde:0,err:false,motivo:'',
+  calidad:(()=>{try{return localStorage.getItem('furgoCalidad')||'ahorro'}catch(e){return 'ahorro'}})()};
+const SIN1='No llega el vídeo',SIN2='Activa Tailscale en el móvil';
+const camCanvases=[];
+S.cams.forEach(c=>{
+  const d=document.createElement('div');d.className='cam';
+  d.innerHTML='<canvas width="480" height="270"></canvas>'+(c.real?'<img class="real" alt="">':'')+
+    '<span class="live">'+(c.real?'FOTO':'EN DIRECTO')+'</span><span class="tag">'+c.name+(c.real?' · ▶ toca para el directo':'')+'</span><span class="ts"></span>';
+  d.onclick=()=>{modalCam=c;$('mTag').textContent=c.name;$('mImg').style.display='none';$('modal').classList.add('open');
+    if(c.real){vid.desde=Date.now();vid.err=false;drawWait($('mCanvas'),'Conectando con la Raspberry…','El directo tarda unos segundos en arrancar');camVideoUpdate()}};
+  c.el=d;$('cgrid').appendChild(d);
+  if(!c.real)camCanvases.push({cv:d.querySelector('canvas'),ts:d.querySelector('.ts'),c});
+  else{drawWait(d.querySelector('canvas'),'Cargando foto…');
+    const img=d.querySelector('img.real');
+    img.onload=()=>{img.style.display='block';c.fotoHora=new Date();c.fotoErr=false;fotoTexto(c)};
+    img.onerror=()=>{img.style.display='none';c.fotoErr=true;drawWait(d.querySelector('canvas'),SIN1,SIN2);fotoTexto(c)}}
+});
+function drawWait(cv,txt,txt2){const x=cv.getContext('2d');x.fillStyle='#111';x.fillRect(0,0,cv.width,cv.height);
+  x.textAlign='center';x.fillStyle='#8aa';x.font=Math.round(cv.width/24)+'px sans-serif';
+  x.fillText(txt||'Esperando a la cámara…',cv.width/2,cv.height/2-(txt2?cv.width/40:0));
+  if(txt2){x.fillStyle='#678';x.font=Math.round(cv.width/32)+'px sans-serif';x.fillText(txt2,cv.width/2,cv.height/2+cv.width/30)}}
+function fotoTexto(c){const l=c.el.querySelector('.live');
+  l.textContent=c.fotoErr?'SIN CONEXIÓN':c.grabando?'GRABANDO':'FOTO';
+  c.el.querySelector('.ts').textContent=c.fotoHora?c.fotoHora.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):''}
+let ultimaFoto=0;
+function fotosActualizar(forzar){
+  const enPagina=!document.hidden&&$('p-camaras').classList.contains('active')&&!modalCam;
+  if(!enPagina||(!forzar&&Date.now()-ultimaFoto<FOTO_CADA*1000))return;
+  ultimaFoto=Date.now();
+  S.cams.filter(c=>c.real).forEach(c=>{c.el.querySelector('img.real').src=vidBase()+c.id+'/foto?t='+Date.now()});
+}
+function vidParar(){if(vid.hls){vid.hls.destroy();vid.hls=null}
+  if(vid.el){vid.el.pause();vid.el.removeAttribute('src');vid.el.load();vid.el.style.display='none'}
+  vid.el=null;vid.url=null}
+function vidPoner(el,url){
+  if(vid.el===el&&vid.url===url)return;
+  vidParar();vid.el=el;vid.url=url;vid.err=false;
+  const ok=()=>{el.style.display='block';el.play().catch(()=>{})};
+  if(window.Hls&&Hls.isSupported()){
+    const h=new Hls({liveSyncDurationCount:2,liveMaxLatencyDurationCount:5,maxLiveSyncPlaybackRate:1,maxBufferLength:8,backBufferLength:0,
+      manifestLoadingTimeOut:25000,manifestLoadingMaxRetry:6,manifestLoadingRetryDelay:1500,
+      levelLoadingTimeOut:25000,fragLoadingTimeOut:25000});
+    h.on(Hls.Events.MANIFEST_PARSED,ok);
+    h.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal){vid.err=true;vid.motivo=(d.details||d.type||'desconocido');vidParar();camVideoUpdate()}});
+    h.loadSource(url);h.attachMedia(el);vid.hls=h;
+  }else{el.src=url;el.onloadedmetadata=ok;el.onerror=()=>{vid.err=true;vidParar();camVideoUpdate()}}
+}
+function camVideoUpdate(){
+  const c=modalCam&&modalCam.real?modalCam:null;
+  const mirando=c&&!document.hidden;
+  if(!mirando){vidParar();vid.desde=0}
+  else if(Date.now()-vid.desde>PAUSA_MIN*60000){vidParar();closeModal();toast('Directo pausado a los '+PAUSA_MIN+' min para no gastar datos');}
+  else if(vid.err){vidParar();const s2=SIN2+(vid.motivo?' · motivo: '+vid.motivo:'');drawWait($('mCanvas'),SIN1,s2);$('modal').querySelector('.live').textContent='SIN VÍDEO'}
+  else{vidPoner($('mImg'),vidBase()+c.id+'/'+vid.calidad+'/index.m3u8');
+    $('modal').querySelector('.live').textContent=c.grabando?'GRABANDO':'EN DIRECTO';
+    const s=Math.max(0,Math.round(PAUSA_MIN*60-(Date.now()-vid.desde)/1000));$('mTs').textContent='pausa en '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+  fotosActualizar(false);
+  $('consumoTxt').textContent=(vid.calidad==='ahorro'?'Directo en ahorro: ~20 MB/hora':'Directo en normal: ~40 MB/hora')+' · fotos cada '+FOTO_CADA+' s · pausa a los '+PAUSA_MIN+' min';
+}
+function camVideo(ip){if(DESDE_RASPI)return;if(ip&&ip!==raspiIp){raspiIp=ip;fotosActualizar(true)}}
+function calidadRender(){document.querySelectorAll('#calidadSeg button').forEach(b=>b.classList.toggle('sel',b.dataset.q===vid.calidad))}
+document.querySelectorAll('#calidadSeg button').forEach(b=>b.onclick=()=>{vid.calidad=b.dataset.q;try{localStorage.setItem('furgoCalidad',vid.calidad)}catch(e){}
+  calidadRender();vidParar();camVideoUpdate();toast(vid.calidad==='ahorro'?'Modo ahorro':'Modo normal')});
+calidadRender();
+setInterval(camVideoUpdate,1000);
+document.addEventListener('visibilitychange',()=>{camVideoUpdate();fotosActualizar(true)});
+document.addEventListener('click',e=>{if(e.target.closest('[data-go="camaras"]'))setTimeout(()=>fotosActualizar(true),50)});
+function drawCam(cv,c,t){
+  const x=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,`hsl(${c.hue},25%,22%)`);gr.addColorStop(1,`hsl(${c.hue},15%,8%)`);
+  x.fillStyle=gr;x.fillRect(0,0,W,H);x.fillStyle=`hsla(${c.hue},20%,40%,.35)`;
+  for(let i=0;i<5;i++){const w=W*(.12+.05*i),bx=(i*W/5+Math.sin(t/3000+i)*8)%W;x.fillRect(bx,H*.45+i*6,w,H*.55)}
+  const id=x.getImageData(0,0,W,H),d=id.data;for(let i=0;i<d.length;i+=16){const n=(Math.random()-.5)*28;d[i]+=n;d[i+1]+=n;d[i+2]+=n}x.putImageData(id,0,0);
+}
+let modalCam=null;
+const closeModal=()=>{$('modal').classList.remove('open');modalCam=null};
+$('mClose').onclick=closeModal;$('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
+
+/* ---------- placas solares y gráficas ----------
+   Datos reales: la Raspberry publica furgo-CLAVE/cerebro/solar/...
+     pv_v, pv_w, carga_a, estado, kwh_hoy, temp, bat_v
+     historia = JSON [[minutoDelDía, W, V], ...]  (hoy, cada 5 min)
+     dias     = JSON [[fecha "AAAA-MM-DD", kWh], ...] (últimos 7 días)
+   Mientras no lleguen, todo pone "—" y las gráficas "Sin datos todavía". */
+const SOL_PICO=400; // vatios de placas instalados (para la barra)
+const sol={real:false,pv_v:null,pv_w:null,carga_a:null,estado:null,kwh_hoy:null,temp:null,historia:[],dias:[]};
+const ESTADOS={'0':'Sin carga','1':'Flotación','2':'Carga rápida','3':'Absorción'};
+function solMensaje(k,v){
+  if(!sol.real){sol.real=true;sol.historia=[];sol.dias=[];$('solPill').className='pill';$('solPill').innerHTML='<i></i>En directo'}
+  if(k==='historia'||k==='dias'){try{sol[k]=JSON.parse(v)}catch(e){}}
+  else sol[k]=k==='estado'?v:+v;
+  solRender();
+}
+function solRender(){
+  const n=(x,d,u)=>x==null||isNaN(x)?'—':fmt(x,d)+u;
+  $('solW').textContent=sol.pv_w==null?'—':Math.round(sol.pv_w);
+  const pct=sol.pv_w==null?0:Math.min(100,sol.pv_w/SOL_PICO*100);
+  $('solBar').style.width=pct+'%';$('solPct').textContent=sol.pv_w==null?'—':Math.round(pct)+'% de '+SOL_PICO+' W';
+  $('solPV').textContent=n(sol.pv_v,1,' V');$('solA').textContent=n(sol.carga_a,1,' A');
+  $('solEst').textContent=sol.estado==null?'—':(ESTADOS[sol.estado]||sol.estado);
+  $('solHoy').textContent=sol.kwh_hoy==null?'—':n(sol.kwh_hoy,2,' kWh')+' · '+Math.round(sol.kwh_hoy*1000/13.2)+' Ah';
+  $('solT').textContent=n(sol.temp,0,' °C');
+  graDibujar();
+}
+let graModo='hoy';
+document.querySelectorAll('#graSeg button').forEach(b=>b.onclick=()=>{graModo=b.dataset.g;
+  document.querySelectorAll('#graSeg button').forEach(x=>x.classList.toggle('sel',x===b));
+  $('graHoy').hidden=graModo!=='hoy';$('graSem').hidden=graModo==='hoy';$('gTip').style.display='none';graDibujar()});
+function cssVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function graLienzo(cv){
+  const r=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!w)return null;
+  if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}
+  const x=cv.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);return{x,w,h}}
+const G={izq:38,der:8,arr:8,aba:20};
+function graEjes(c,min,max,pasos,fmtY,xs){
+  const{x,w,h}=c;x.font='11px Manrope,system-ui,sans-serif';x.fillStyle=cssVar('--muted');x.strokeStyle=cssVar('--line');x.lineWidth=1;
+  for(let i=0;i<=pasos;i++){const v=min+(max-min)*i/pasos,y=G.arr+(h-G.arr-G.aba)*(1-i/pasos);
+    x.globalAlpha=i?.5:1;x.beginPath();x.moveTo(G.izq,Math.round(y)+.5);x.lineTo(w-G.der,Math.round(y)+.5);x.stroke();x.globalAlpha=1;
+    x.textAlign='right';x.textBaseline='middle';x.fillText(fmtY(v),G.izq-6,y)}
+  x.textAlign='center';x.textBaseline='alphabetic';xs.forEach(([px,t])=>x.fillText(t,px,h-5))}
+function graLinea(id,serie,min,max,pasos,color,relleno,fmtY,hover){
+  const c=graLienzo($(id));if(!c)return;const{x,w,h}=c;
+  const X=m=>G.izq+(w-G.izq-G.der)*m/1440,Y=v=>G.arr+(h-G.arr-G.aba)*(1-(v-min)/(max-min));
+  graEjes(c,min,max,pasos,fmtY,[0,6,12,18,24].map(t=>[X(t*60),t+'h']));
+  if(!serie.length){x.fillStyle=cssVar('--muted');x.textAlign='center';x.fillText('Sin datos todavía',w/2,h/2);return}
+  x.beginPath();serie.forEach(([m,v],i)=>i?x.lineTo(X(m),Y(v)):x.moveTo(X(m),Y(v)));
+  if(relleno){x.save();x.lineTo(X(serie[serie.length-1][0]),Y(min));x.lineTo(X(serie[0][0]),Y(min));x.closePath();
+    x.globalAlpha=.22;x.fillStyle=color;x.fill();x.restore();
+    x.beginPath();serie.forEach(([m,v],i)=>i?x.lineTo(X(m),Y(v)):x.moveTo(X(m),Y(v)))}
+  x.strokeStyle=color;x.lineWidth=2;x.lineJoin='round';x.stroke();
+  if(hover!=null){const p=serie.reduce((a,b)=>Math.abs(b[0]-hover)<Math.abs(a[0]-hover)?b:a);
+    x.strokeStyle=cssVar('--muted');x.lineWidth=1;x.beginPath();x.moveTo(Math.round(X(p[0]))+.5,G.arr);x.lineTo(Math.round(X(p[0]))+.5,h-G.aba);x.stroke();
+    x.beginPath();x.arc(X(p[0]),Y(p[1]),4.5,0,7);x.fillStyle=color;x.fill();x.lineWidth=2;x.strokeStyle=cssVar('--card');x.stroke();
+    return p}}
+function hhmm(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+let graHover=null;
+function graDibujar(){
+  if(graModo==='hoy'){
+    const H=sol.historia,ws=H.map(p=>[p[0],p[1]]),vs=H.map(p=>[p[0],p[2]]).filter(p=>p[1]>0);
+    const wmax=Math.max(100,Math.ceil(Math.max(0,...ws.map(p=>p[1]))/100)*100);
+    const pW=graLinea('gSol',ws,0,wmax,2,cssVar('--amber'),true,v=>Math.round(v),graHover&&graHover.id==='gSol'?graHover.m:null);
+    const vmin=Math.min(12.4,...vs.map(p=>p[1])),vmax=Math.max(14.6,...vs.map(p=>p[1]));
+    const lo=Math.floor(vmin*2)/2,hi=Math.ceil(vmax*2)/2;
+    const pV=graLinea('gBat',vs,lo,hi,2,cssVar('--cyan'),false,v=>fmt(v,1),graHover&&graHover.id==='gBat'?graHover.m:null);
+    $('gSolMax').textContent=ws.length?'máx '+Math.max(...ws.map(p=>p[1]))+' W':'';
+    $('gBatAhora').textContent=vs.length?'ahora '+fmt(vs[vs.length-1][1],2)+' V':'';
+    const p=pW||pV;if(p)graTip(graHover,hhmm(p[0]),pW?p[1]+' W':fmt(p[1],2)+' V');
+  }else{
+    const c=graLienzo($('gDias'));if(!c)return;const{x,w,h}=c,D=sol.dias;
+    const max=Math.max(1,Math.ceil(Math.max(0,...D.map(d=>d[1]))*2)/2);
+    const ancho=(w-G.izq-G.der)/Math.max(1,D.length),Y=v=>G.arr+(h-G.arr-G.aba)*(1-v/max);
+    const dias=['dom','lun','mar','mié','jue','vie','sáb'];
+    graEjes(c,0,max,2,v=>fmt(v,1),D.map((d,i)=>[G.izq+ancho*(i+.5),i===D.length-1?'hoy':dias[new Date(d[0]+'T12:00').getDay()]]));
+    let tip=null;
+    D.forEach((d,i)=>{const bx=G.izq+ancho*i+ancho*.2,bw=ancho*.6,y=Y(d[1]),y0=Y(0);
+      const sel=graHover&&graHover.id==='gDias'&&graHover.i===i;
+      x.fillStyle=cssVar('--amber');x.globalAlpha=graHover&&graHover.id==='gDias'&&!sel?.55:1;
+      const r=Math.min(4,bw/2,y0-y);x.beginPath();x.moveTo(bx,y0);x.lineTo(bx,y+r);x.arcTo(bx,y,bx+r,y,r);x.lineTo(bx+bw-r,y);x.arcTo(bx+bw,y,bx+bw,y+r,r);x.lineTo(bx+bw,y0);x.closePath();x.fill();x.globalAlpha=1;
+      if(sel)tip=[new Date(d[0]+'T12:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'short'}),fmt(d[1],2)+' kWh · '+Math.round(d[1]*1000/13.2)+' Ah']});
+    if(!D.length){x.fillStyle=cssVar('--muted');x.textAlign='center';x.fillText('Sin datos todavía',w/2,h/2)}
+    $('gDiasTot').textContent=D.length?'total '+fmt(D.reduce((a,d)=>a+d[1],0),1)+' kWh':'';
+    if(tip)graTip(graHover,tip[0],tip[1]);
+  }
+  if(!graHover)$('gTip').style.display='none';
+}
+function graTip(hv,t1,t2){if(!hv)return;const t=$('gTip');t.innerHTML='<small>'+t1+'</small>'+t2;t.style.display='block';
+  const card=t.parentElement.getBoundingClientRect();let l=hv.cx-card.left+12;
+  if(l+t.offsetWidth>card.width-8)l=hv.cx-card.left-t.offsetWidth-12;t.style.left=Math.max(8,l)+'px';t.style.top=(hv.cy-card.top-t.offsetHeight-10)+'px'}
+['gSol','gBat','gDias'].forEach(id=>{const cv=$(id);
+  const mover=e=>{const r=cv.getBoundingClientRect(),px=e.clientX-r.left;
+    if(id==='gDias'){const n=sol.dias.length,i=Math.floor((px-G.izq)/((r.width-G.izq-G.der)/n));graHover=i>=0&&i<n?{id,i,cx:e.clientX,cy:r.top+30}:null}
+    else{const m=(px-G.izq)/(r.width-G.izq-G.der)*1440;graHover=m>=0&&m<=1440?{id,m,cx:e.clientX,cy:r.top+58}:null}
+    graDibujar()};
+  cv.addEventListener('pointermove',mover);cv.addEventListener('pointerdown',mover);
+  cv.addEventListener('pointerleave',()=>{graHover=null;graDibujar()})});
+window.addEventListener('resize',()=>graDibujar());
+document.addEventListener('click',e=>{if(e.target.closest('[data-go]'))setTimeout(graDibujar,60)});
+solRender();
+
+/* ---------- luces de conexión ---------- */
+const conex={net:null,nev:null,pi:null};
+function cxPon(id,estado,texto){const e=$(id);e.className='cx '+(estado===true?'ok':estado===false?'mal':estado==='medio'?'medio':'');
+  e.lastChild.textContent=texto}
+function conexRender(){
+  cxPon('cxNet',conex.net,'Internet');
+  cxPon('cxNev',!conex.net?false:nev.esp?(nev.conectada?true:'medio'):(conex.nev===null?null:false),'Nevera');
+  cxPon('cxPi',!conex.net?false:conex.pi===null?null:conex.pi,'Cámaras');
+  $('cxNev').title=!nev.esp?'El ESP de la nevera no está conectado':nev.conectada?'Nevera conectada':'El ESP está conectado pero no encuentra la nevera';
+  $('cxPi').title=conex.pi?'Raspberry encendida: cámaras y vigilancia funcionan':'Raspberry apagada: sin cámaras ni vigilancia';if(window.consumoRender)consumoRender()}
+// si a los 8 s no ha llegado nada de un aparato, se da por apagado
+setTimeout(()=>{if(conex.nev===null)conex.nev=false;if(conex.pi===null)conex.pi=false;conexRender()},8000);
+setInterval(conexRender,2000);
+
+/* ---------- registro de la batería (lo publica el ESP de la nevera) ----------
+   furgo-CLAVE/nevera/registro = {"ahora":horaUnix,"v":[[horaUnix,min,max,media],...]}
+   (voltios ×100, ya con la caída del cable) */
+const BAT_AH=300;
+/* dos fuentes que se juntan: el ESP (14 días, aunque la Raspberry esté apagada)
+   y la base de datos de la Raspberry (horas de 30 días + resumen por días de más de un año) */
+let reg=[],regEsp=[],regPi=[],regDiasPi=[],regVer=7,regFilas=14;
+function regLeer(v){try{return(JSON.parse(v).v||[]).map(a=>({h:a[0],min:a[1]/100,max:a[2]/100,med:a[3]/100}))}catch(e){return null}}
+function regJuntar(){const m=new Map();regPi.forEach(p=>m.set(p.h,p));regEsp.forEach(p=>m.set(p.h,p));
+  reg=[...m.values()].sort((a,b)=>a.h-b.h);regRender()}
+function regMensaje(v){const r=regLeer(v);if(r){regEsp=r;regJuntar()}}
+function regMensajePi(k,v){
+  if(k==='registro_horas'){const r=regLeer(v);if(r){regPi=r;regJuntar()}}
+  else{try{regDiasPi=(JSON.parse(v).d||[]).map(a=>({k:a[0],min:a[1]/100,max:a[2]/100,mas:a[3],menos:a[4],sol:a[5]}))}catch(e){return}regRender()}}
+function regDias(){
+  const dias=new Map();
+  reg.forEach((p,i)=>{const d=new Date(p.h*3600e3),k=d.toLocaleDateString('sv-SE');
+    if(!dias.has(k))dias.set(k,{k,min:99,max:0,mas:0,menos:0});
+    const o=dias.get(k);o.min=Math.min(o.min,p.min);o.max=Math.max(o.max,p.max);
+    const ant=reg[i-1];
+    if(ant&&p.h-ant.h===1){const ds=(socFromV(p.med)-socFromV(ant.med))/100*BAT_AH;if(ds>0)o.mas+=ds;else o.menos-=ds}});
+  return[...dias.values()]}
+let regHover=null;
+/* todos los días: los de la base de datos y, encima, los calculados con las horas que hay */
+function regTodosDias(){const m=new Map();regDiasPi.forEach(d=>m.set(d.k,d));
+  regDias().forEach(d=>m.set(d.k,Object.assign({},m.get(d.k),d,{sol:(m.get(d.k)||{}).sol})));
+  return[...m.values()].sort((a,b)=>a.k<b.k?-1:1)}
+function regVista(){const h1=reg.length?reg[reg.length-1].h:0;return reg.filter(p=>p.h>h1-regVer*24)}
+function regRender(){
+  const dias=regTodosDias(),hay=reg.length>0||dias.length>0;
+  $('regVacio').hidden=hay;$('regDatos').hidden=!hay;if(!hay)return;
+  if(reg.length){const ult=reg[reg.length-1];$('regAhora').textContent='última hora '+fmt(ult.med,2)+' V'}
+  $('regSub').textContent=dias.length?'Guardados '+dias.length+' días'+(regDiasPi.length?' en la Raspberry':' en el ESP'):'';
+  const hoy=new Date().toLocaleDateString('sv-SE');
+  const lista=dias.slice().reverse();
+  $('regTabla').tBodies[0].innerHTML=lista.slice(0,regFilas).map(d=>{
+    const f=new Date(d.k+'T12:00'),n=d.k===hoy?'Hoy':f.toLocaleDateString('es-ES',lista.length>7?{weekday:'short',day:'numeric',month:'short'}:{weekday:'short',day:'numeric'});
+    return '<tr><td>'+n+'</td><td>'+fmt(d.min,1)+' V</td><td>'+fmt(d.max,1)+' V</td><td class="mas">+'+Math.round(d.mas)+' Ah</td><td class="menos">−'+Math.round(d.menos)+' Ah</td></tr>'}).join('');
+  $('regMas').hidden=lista.length<=regFilas;
+  // resumen por meses (cuando hay más de un mes)
+  const meses=new Map();dias.forEach(d=>{const k=d.k.slice(0,7);if(!meses.has(k))meses.set(k,{k,n:0,mas:0,menos:0,sol:0,haySol:false});
+    const o=meses.get(k);o.n++;o.mas+=d.mas;o.menos+=d.menos;if(d.sol!=null){o.sol+=d.sol;o.haySol=true}});
+  $('regMeses').hidden=meses.size<2;
+  $('regTablaMes').tBodies[0].innerHTML=[...meses.values()].reverse().map(o=>{
+    const n=new Date(o.k+'-15T12:00').toLocaleDateString('es-ES',{month:'long',year:'numeric'});
+    return '<tr><td>'+n+'</td><td>'+o.n+'</td><td class="mas">+'+Math.round(o.mas)+' Ah</td><td class="menos">−'+Math.round(o.menos)+' Ah</td><td>'+(o.haySol?fmt(o.sol/1000,1)+' kWh':'—')+'</td></tr>'}).join('');
+  regDibujar()}
+document.querySelectorAll('#regSeg button').forEach(b=>b.onclick=()=>{regVer=+b.dataset.d;
+  document.querySelectorAll('#regSeg button').forEach(x=>x.classList.toggle('sel',x===b));regHover=null;regDibujar()});
+$('regMas').onclick=()=>{regFilas+=30;regRender()};
+function regDibujar(){
+  if($('regDatos').hidden)return;
+  const reg=regVista();if(!reg.length)return;
+  const c=graLienzo($('gReg'));if(!c)return;const{x,w,h}=c;
+  const h0=reg[0].h,h1=Math.max(reg[reg.length-1].h,h0+1);
+  const lo=Math.floor(Math.min(...reg.map(p=>p.min))*2)/2,hi=Math.ceil(Math.max(...reg.map(p=>p.max))*2)/2||lo+1;
+  const X=t=>G.izq+(w-G.izq-G.der)*(t-h0)/(h1-h0),Y=v=>G.arr+(h-G.arr-G.aba)*(1-(v-lo)/(hi-lo));
+  const marcas=[];for(let t=Math.ceil(h0/24)*24;t<=h1;t+=24){const d=new Date(t*3600e3);if(d.getHours()!==0)continue;marcas.push([X(t),d.toLocaleDateString('es-ES',{weekday:'short'})])}
+  // las marcas de día: medianoche local
+  const salto=Math.ceil((h1-h0)/24/7),locales=[];let nd=0;
+  for(let t=h0;t<=h1;t++){const d=new Date(t*3600e3);if(d.getHours()===0&&nd++%salto===0)locales.push([X(t),salto>1?d.getDate()+'/'+(d.getMonth()+1):d.toLocaleDateString('es-ES',{weekday:'short'})])}
+  graEjes(c,lo,hi,2,v=>fmt(v,1),locales.length?locales:marcas);
+  const color=cssVar('--cyan');
+  // tramos seguidos (se corta donde falten horas)
+  const tramos=[];let t0=[];reg.forEach((p,i)=>{if(i&&p.h-reg[i-1].h>1){tramos.push(t0);t0=[]}t0.push(p)});tramos.push(t0);
+  tramos.forEach(tr=>{
+    x.beginPath();tr.forEach((p,i)=>i?x.lineTo(X(p.h),Y(p.max)):x.moveTo(X(p.h),Y(p.max)));
+    for(let i=tr.length-1;i>=0;i--)x.lineTo(X(tr[i].h),Y(tr[i].min));x.closePath();
+    x.globalAlpha=.18;x.fillStyle=color;x.fill();x.globalAlpha=1;
+    x.beginPath();tr.forEach((p,i)=>i?x.lineTo(X(p.h),Y(p.med)):x.moveTo(X(p.h),Y(p.med)));
+    x.strokeStyle=color;x.lineWidth=2;x.lineJoin='round';x.stroke();
+    if(tr.length===1){x.beginPath();x.arc(X(tr[0].h),Y(tr[0].med),4,0,7);x.fillStyle=color;x.fill()}});
+  const tip=$('regTip');
+  if(regHover!=null){const p=reg.reduce((a,b)=>Math.abs(b.h-regHover.t)<Math.abs(a.h-regHover.t)?b:a);
+    x.strokeStyle=cssVar('--muted');x.lineWidth=1;x.beginPath();x.moveTo(Math.round(X(p.h))+.5,G.arr);x.lineTo(Math.round(X(p.h))+.5,h-G.aba);x.stroke();
+    x.beginPath();x.arc(X(p.h),Y(p.med),4.5,0,7);x.fillStyle=color;x.fill();x.lineWidth=2;x.strokeStyle=cssVar('--card');x.stroke();
+    const d=new Date(p.h*3600e3);
+    tip.innerHTML='<small>'+d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric'})+' · '+String(d.getHours()).padStart(2,'0')+':00</small>media '+fmt(p.med,2)+' V · mín '+fmt(p.min,1)+' · máx '+fmt(p.max,1);
+    tip.style.display='block';const card=tip.parentElement.getBoundingClientRect();let l=regHover.cx-card.left+12;
+    if(l+tip.offsetWidth>card.width-8)l=regHover.cx-card.left-tip.offsetWidth-12;tip.style.left=Math.max(8,l)+'px';tip.style.top=(regHover.cy-card.top-tip.offsetHeight-10)+'px'}
+  else tip.style.display='none'}
+(function(){const cv=$('gReg');
+  const mover=e=>{const reg=regVista();if(!reg.length)return;const r=cv.getBoundingClientRect(),h0=reg[0].h,h1=Math.max(reg[reg.length-1].h,h0+1);
+    const t=h0+(e.clientX-r.left-G.izq)/(r.width-G.izq-G.der)*(h1-h0);regHover={t,cx:e.clientX,cy:r.top+50};regDibujar()};
+  cv.addEventListener('pointermove',mover);cv.addEventListener('pointerdown',mover);
+  cv.addEventListener('pointerleave',()=>{regHover=null;regDibujar()});
+  window.addEventListener('resize',regDibujar);document.addEventListener('click',e=>{if(e.target.closest('[data-go]'))setTimeout(regDibujar,60)})})();
+
+/* ---------- consumo de los equipos (estimado) ---------- */
+const CONSUMO={pi:0.22,esp:0.04}; /* amperios a 12 V */
+window.consumoRender=function(){
+  const pi=conex.pi===true,esp=nev.esp===true;
+  const a=(pi?CONSUMO.pi:0)+(esp?CONSUMO.esp:0);
+  $('cRpi').textContent=pi?fmt(CONSUMO.pi,2)+' A · '+fmt(CONSUMO.pi*24,1)+' Ah/día':'apagada · 0 A';
+  $('cEsp').textContent=esp?fmt(CONSUMO.esp,2)+' A · '+fmt(CONSUMO.esp*24,1)+' Ah/día':'desconectado · 0 A';
+  $('cTot').textContent=fmt(a*24,1)+' Ah ('+fmt(a,2)+' A)'}
+setInterval(consumoRender,3000);
+
+/* ---------- avisos ---------- */
+function alerts(){
+  const a=[];
+  if(S.sw.greyAlert&&S.water.grey!=null&&S.water.grey>=80)a.push('🟠 Depósito de agua sucia al '+Math.round(S.water.grey)+'%');
+  if(S.sw.freshAlert&&S.water.fresh!=null&&S.water.fresh<=20)a.push('🟠 Queda poca agua limpia');
+  if(S.batt.desdeNevera&&socFromV(S.batt.v)<25)a.push('🔴 Batería baja');
+  if(S.fridge.on&&S.fridge.temp>S.fridge.target+6)a.push('🔴 La nevera está caliente');
+  return a;
+}
+function renderAlerts(){
+  const a=alerts();$('alertList').innerHTML=a.length?a.join('<br>'):'✅ Todo en orden';
+  document.querySelectorAll('.dot').forEach(d=>d.classList.toggle('on',a.length>0));
+}
+
+/* ---------- simulación ---------- */
+function tick(){
+  const f=S.fridge,h=S.heater;
+  $('clock').textContent=new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+  /* nevera apagada: no pasa corriente por el cable, no hay caída que sumar */
+  if(nev.real&&!f.on&&f.volt>0){S.batt.desdeNevera=true;S.batt.v=f.volt;S.batt.sinCaida=true}
+  else if(S.batt.vEst){S.batt.desdeNevera=true;S.batt.v=S.batt.vEst;S.batt.sinCaida=false}
+  else if(nev.real&&f.volt>0){S.batt.desdeNevera=true;S.batt.v=f.volt+CAIDA_CABLE}
+  $('iIn').textContent=S.inside==null?'—':fmt(S.inside)+'°';$('iOut').textContent=S.out==null?'—':S.out+'°';$('iFr').textContent=nev.real&&f.on?fmt(f.temp)+'°':'—';
+  renderBatt();renderHeater();renderFridge();renderWater();renderAlerts();
+}
+function frame(t){
+  if(!document.hidden&&($('p-camaras').classList.contains('active')||modalCam)){
+    const ts=new Date().toLocaleTimeString('es-ES');
+    camCanvases.forEach(o=>{drawCam(o.cv,o.c,t);o.ts.textContent=ts});
+    if(modalCam&&!modalCam.real){drawCam($('mCanvas'),modalCam,t);$('mTs').textContent=ts}
+  }
+  setTimeout(()=>requestAnimationFrame(frame),120);
+}
+renderLights();tick();setInterval(tick,LIGERA?4000:1500);if(!LIGERA)requestAnimationFrame(frame);
+
+/* ======================================================
+   ESP32 REAL — datos por internet (servidor público de mensajes)
+   El ESP32 de la furgo publica en estos canales y la app los lee
+   desde cualquier sitio (casa, 4G...).
+   ====================================================== */
+const ESP_BASE=PREF+'cam1/';
+/* la Raspberry ("cerebro"): graba, avisa y da el vídeo */
+const CEREBRO=PREF+'cerebro/';
+const esp={online:false,cerebro:false,vig:null,grabando:false};
+function espPill(txt,cls){const p=$('espState');p.className='pill '+cls;p.lastChild.textContent=txt}
+function espEstado(){
+  if(esp.online&&esp.cerebro)espPill('Conectada','');
+  else if(esp.online)espPill('Raspberry sin conexión','warn');
+  else espPill('Cámara desconectada','off')}
+function espLedRender(){
+  const b=$('espLed');b.classList.toggle('on',esp.vig===true);
+  $('espVig').textContent=!esp.cerebro?'—':esp.vig===false?'Vigilancia apagada':esp.grabando?'🔴 Grabando movimiento':esp.vig?'Vigilando':'—';
+  $('espLedTxt').textContent=esp.vig===null?'Esperando a la Raspberry':esp.vig?'Graba y te avisa al móvil si hay movimiento':'Apagada: ni graba ni avisa'}
+function durTxt(s){s=Math.floor(s);const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
+  return d?d+' d '+h+' h':h?h+' h '+m+' min':m?m+' min':s+' s'}
+if(window.mqtt){
+  const cli=mqtt.connect('wss://broker.hivemq.com:8884/mqtt',{clientId:'furgo-app-'+Math.random().toString(16).slice(2,10),reconnectPeriod:4000,connectTimeout:10000});
+  nevCli=cli;
+  cli.on('connect',()=>{conex.net=true;conexRender();espPill('Esperando a la cámara…','warn');cli.subscribe([ESP_BASE+'#',CEREBRO+'#',NEV+'#'])});
+  cli.on('offline',()=>{conex.net=false;conexRender();espPill('Sin internet','off')});
+  cli.on('reconnect',()=>{conex.net='medio';conexRender()});
+  cli.on('error',()=>espPill('Sin conexión al servidor','off'));
+  cli.on('message',(t,m)=>{
+    const v=m.toString();
+    if(t.startsWith(NEV)){if(!t.startsWith(NEV+'cambiar/'))nevMensaje(t.slice(NEV.length),v);return}
+    if(t.startsWith(CEREBRO)){
+      const k=t.slice(CEREBRO.length);
+      if(k==='status'){esp.cerebro=v==='online';conex.pi=esp.cerebro;conexRender();espEstado()}
+      else if(k==='vigilancia')esp.vig=v==='ON';
+      else if(/^cam\d+\/grabando$/.test(k)){const c=S.cams.find(x=>x.id===k.split('/')[0]);if(c){c.grabando=v==='ON';fotoTexto(c)}esp.grabando=S.cams.some(x=>x.grabando)}
+      else if(k==='ultimo_aviso'&&v)$('espAviso').textContent='a las '+v.slice(0,5);
+      else if(k==='ip_tailscale'&&v)camVideo(v);
+      else if(k==='bateria_v'&&v){if(!S.batt.deEsp){S.batt.vEst=+v;renderBatt()}}
+      else if(k.startsWith('solar/'))solMensaje(k.slice(6),v);
+      else if((k==='registro_dias'||k==='registro_horas')&&v)regMensajePi(k,v);
+      espLedRender();camVideoUpdate();return}
+    const k=t.slice(ESP_BASE.length);
+    if(k==='status'){esp.online=v==='online';espEstado()}
+    else if(k==='red')$('espRed').textContent=v||'—';
+    else if(k==='senal'&&v){const n=+v;$('espSenal').textContent=(n>-60?'Buena':n>-75?'Regular':'Débil')+' ('+Math.round(n)+' dBm)'}
+    else if(k==='encendido'&&v)$('espUp').textContent=durTxt(+v);
+  });
+  /* Vigilancia: la orden va a la Raspberry, que la guarda aunque se reinicie. */
+  $('espLed').onclick=()=>{
+    if(!esp.cerebro){toast('La Raspberry no está conectada');return}
+    const nueva=!esp.vig;
+    cli.publish(CEREBRO+'vigilancia/cambiar',nueva?'ON':'OFF');
+    esp.vig=nueva;espLedRender();
+    toast(nueva?'Vigilancia activada':'Vigilancia desactivada');
+  };
+}else{conex.net=false;espPill('Sin internet','off')}
+</script>
+</body>
+</html>
