@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <title>Mi Furgo</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4NCjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSIjMEEyNTQwIi8+DQo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLDIwKSI+DQo8cG9seWdvbiBmaWxsPSIjRkZEMjFGIiBwb2ludHM9IjcyLDI1MCAxMjAsMjEyIDE5NiwxMDAgNDM2LDEwMCA0NTIsMTE2IDQ1MiwzNTIgNjYsMzUyIDY0LDMwMCIvPg0KPHBvbHlnb24gZmlsbD0iIzE2MzI0RiIgcG9pbnRzPSIxODQsMTMwIDI1MiwxMzAgMjUyLDIxMCAxNDQsMjEwIi8+DQo8cG9seWdvbiBmaWxsPSIjRDlBODAwIiBwb2ludHM9IjI2OCwxNTAgNDQwLDE1MCA0NDAsMTU1IDI2OCwxNTUiLz4NCjxwb2x5Z29uIGZpbGw9IiNEOUE4MDAiIHBvaW50cz0iMzUyLDE1NSAzNTYsMTU1IDM1NiwzMTggMzUyLDMxOCIvPg0KPHBvbHlnb24gZmlsbD0iI0Q5QTgwMCIgcG9pbnRzPSIyNTgsMTM4IDI2MiwxMzggMjYyLDM0MCAyNTgsMzQwIi8+DQo8cG9seWdvbiBmaWxsPSIjRDlBODAwIiBwb2ludHM9IjQwNCwyMTAgNDQwLDIxMCA0NDAsMjE2IDQwNCwyMTYiLz4NCjxwb2x5Z29uIGZpbGw9IiMyMjI2MkMiIHBvaW50cz0iNjAsMzE4IDQ1NiwzMTggNDU2LDM2MiA2MCwzNjIiLz4NCjxwb2x5Z29uIGZpbGw9IiNDOUNFRDYiIHBvaW50cz0iNzAsMjU4IDEwNCwyNDQgMTA2LDI2NiA3MiwyNzYiLz4NCjxwb2x5Z29uIGZpbGw9IiMyMjI2MkMiIHBvaW50cz0iMTgwLDE4NiAxOTYsMTg2IDE5NiwyMjIgMTgwLDIyMiIvPg0KPGNpcmNsZSBmaWxsPSIjMEEyNTQwIiBjeD0iMTUwIiBjeT0iMzYwIiByPSI1MiIvPg0KPGNpcmNsZSBmaWxsPSIjMEEyNTQwIiBjeD0iMzc2IiBjeT0iMzYwIiByPSI1MiIvPg0KPGNpcmNsZSBmaWxsPSIjMjIyNjJDIiBjeD0iMTUwIiBjeT0iMzYwIiByPSI0MiIvPg0KPGNpcmNsZSBmaWxsPSIjMjIyNjJDIiBjeD0iMzc2IiBjeT0iMzYwIiByPSI0MiIvPg0KPGNpcmNsZSBmaWxsPSIjQzlDRUQ2IiBjeD0iMTUwIiBjeT0iMzYwIiByPSIxOSIvPg0KPGNpcmNsZSBmaWxsPSIjQzlDRUQ2IiBjeD0iMzc2IiBjeT0iMzYwIiByPSIxOSIvPg0KPC9nPjwvc3ZnPg==">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -107,6 +107,10 @@
   .regtabla td{text-align:right;padding:7px 4px;border-bottom:1px solid var(--line)}
   .regtabla th:first-child,.regtabla td:first-child{text-align:left}
   .regtabla .mas{color:var(--green)} .regtabla .menos{color:var(--orange)}
+  .comp i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle;background:var(--muted)}
+  .comp.on i{background:var(--green);box-shadow:0 0 0 0 var(--green);animation:latido 1.6s infinite}
+  @keyframes latido{0%{box-shadow:0 0 0 0 rgba(74,222,128,.6)}70%{box-shadow:0 0 0 8px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+  @media (prefers-reduced-motion:reduce){.comp.on i{animation:none}}
   .regmas{display:block;margin:10px auto 0;padding:8px 16px;border-radius:9px;background:var(--card2);color:var(--text);font-weight:600;font-size:14px}
   .regvacio{color:var(--muted);font-size:14px;line-height:1.6;padding:18px 0}
   .solrow{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
@@ -206,17 +210,17 @@
 </head>
 <body>
 <div class="app">
-  <aside class="side" id="side"><img class="logo" src="logo.svg" alt="Logo de la furgo"><div class="clock" id="clock">--:--</div></aside>
+  <aside class="side" id="side"><img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4NCjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSIjMEEyNTQwIi8+DQo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLDIwKSI+DQo8cG9seWdvbiBmaWxsPSIjRkZEMjFGIiBwb2ludHM9IjcyLDI1MCAxMjAsMjEyIDE5NiwxMDAgNDM2LDEwMCA0NTIsMTE2IDQ1MiwzNTIgNjYsMzUyIDY0LDMwMCIvPg0KPHBvbHlnb24gZmlsbD0iIzE2MzI0RiIgcG9pbnRzPSIxODQsMTMwIDI1MiwxMzAgMjUyLDIxMCAxNDQsMjEwIi8+DQo8cG9seWdvbiBmaWxsPSIjRDlBODAwIiBwb2ludHM9IjI2OCwxNTAgNDQwLDE1MCA0NDAsMTU1IDI2OCwxNTUiLz4NCjxwb2x5Z29uIGZpbGw9IiNEOUE4MDAiIHBvaW50cz0iMzUyLDE1NSAzNTYsMTU1IDM1NiwzMTggMzUyLDMxOCIvPg0KPHBvbHlnb24gZmlsbD0iI0Q5QTgwMCIgcG9pbnRzPSIyNTgsMTM4IDI2MiwxMzggMjYyLDM0MCAyNTgsMzQwIi8+DQo8cG9seWdvbiBmaWxsPSIjRDlBODAwIiBwb2ludHM9IjQwNCwyMTAgNDQwLDIxMCA0NDAsMjE2IDQwNCwyMTYiLz4NCjxwb2x5Z29uIGZpbGw9IiMyMjI2MkMiIHBvaW50cz0iNjAsMzE4IDQ1NiwzMTggNDU2LDM2MiA2MCwzNjIiLz4NCjxwb2x5Z29uIGZpbGw9IiNDOUNFRDYiIHBvaW50cz0iNzAsMjU4IDEwNCwyNDQgMTA2LDI2NiA3MiwyNzYiLz4NCjxwb2x5Z29uIGZpbGw9IiMyMjI2MkMiIHBvaW50cz0iMTgwLDE4NiAxOTYsMTg2IDE5NiwyMjIgMTgwLDIyMiIvPg0KPGNpcmNsZSBmaWxsPSIjMEEyNTQwIiBjeD0iMTUwIiBjeT0iMzYwIiByPSI1MiIvPg0KPGNpcmNsZSBmaWxsPSIjMEEyNTQwIiBjeD0iMzc2IiBjeT0iMzYwIiByPSI1MiIvPg0KPGNpcmNsZSBmaWxsPSIjMjIyNjJDIiBjeD0iMTUwIiBjeT0iMzYwIiByPSI0MiIvPg0KPGNpcmNsZSBmaWxsPSIjMjIyNjJDIiBjeD0iMzc2IiBjeT0iMzYwIiByPSI0MiIvPg0KPGNpcmNsZSBmaWxsPSIjQzlDRUQ2IiBjeD0iMTUwIiBjeT0iMzYwIiByPSIxOSIvPg0KPGNpcmNsZSBmaWxsPSIjQzlDRUQ2IiBjeD0iMzc2IiBjeT0iMzYwIiByPSIxOSIvPg0KPC9nPjwvc3ZnPg==" alt="Logo de la furgo"><div class="clock" id="clock">--:--</div></aside>
 
   <main>
     <div class="conex" id="conex" aria-live="polite">
       <span class="cx" id="cxNet" title="Conexión de esta pantalla a internet"><i></i>Internet</span>
       <span class="cx" id="cxNev" title="ESP de la nevera"><i></i>Nevera</span>
-      <span class="cx" id="cxPi" title="Raspberry: cámaras y vigilancia"><i></i>Cámaras</span>
+      <span class="cx" id="cxPi" title="Raspberry"><i></i>Raspberry</span>
     </div>
     <!-- ============ 1. BATERÍA · NIVELES · TEMPERATURA ============ -->
     <section class="page" id="p-inicio">
-      <div class="ptitle"><h1><img class="logo" src="logo.svg" alt="">Mi Furgo</h1>
+      <div class="ptitle"><h1><img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4NCjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSIjMEEyNTQwIi8+DQo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLDIwKSI+DQo8cG9seWdvbiBmaWxsPSIjRkZEMjFGIiBwb2ludHM9IjcyLDI1MCAxMjAsMjEyIDE5NiwxMDAgNDM2LDEwMCA0NTIsMTE2IDQ1MiwzNTIgNjYsMzUyIDY0LDMwMCIvPg0KPHBvbHlnb24gZmlsbD0iIzE2MzI0RiIgcG9pbnRzPSIxODQsMTMwIDI1MiwxMzAgMjUyLDIxMCAxNDQsMjEwIi8+DQo8cG9seWdvbiBmaWxsPSIjRDlBODAwIiBwb2ludHM9IjI2OCwxNTAgNDQwLDE1MCA0NDAsMTU1IDI2OCwxNTUiLz4NCjxwb2x5Z29uIGZpbGw9IiNEOUE4MDAiIHBvaW50cz0iMzUyLDE1NSAzNTYsMTU1IDM1NiwzMTggMzUyLDMxOCIvPg0KPHBvbHlnb24gZmlsbD0iI0Q5QTgwMCIgcG9pbnRzPSIyNTgsMTM4IDI2MiwxMzggMjYyLDM0MCAyNTgsMzQwIi8+DQo8cG9seWdvbiBmaWxsPSIjRDlBODAwIiBwb2ludHM9IjQwNCwyMTAgNDQwLDIxMCA0NDAsMjE2IDQwNCwyMTYiLz4NCjxwb2x5Z29uIGZpbGw9IiMyMjI2MkMiIHBvaW50cz0iNjAsMzE4IDQ1NiwzMTggNDU2LDM2MiA2MCwzNjIiLz4NCjxwb2x5Z29uIGZpbGw9IiNDOUNFRDYiIHBvaW50cz0iNzAsMjU4IDEwNCwyNDQgMTA2LDI2NiA3MiwyNzYiLz4NCjxwb2x5Z29uIGZpbGw9IiMyMjI2MkMiIHBvaW50cz0iMTgwLDE4NiAxOTYsMTg2IDE5NiwyMjIgMTgwLDIyMiIvPg0KPGNpcmNsZSBmaWxsPSIjMEEyNTQwIiBjeD0iMTUwIiBjeT0iMzYwIiByPSI1MiIvPg0KPGNpcmNsZSBmaWxsPSIjMEEyNTQwIiBjeD0iMzc2IiBjeT0iMzYwIiByPSI1MiIvPg0KPGNpcmNsZSBmaWxsPSIjMjIyNjJDIiBjeD0iMTUwIiBjeT0iMzYwIiByPSI0MiIvPg0KPGNpcmNsZSBmaWxsPSIjMjIyNjJDIiBjeD0iMzc2IiBjeT0iMzYwIiByPSI0MiIvPg0KPGNpcmNsZSBmaWxsPSIjQzlDRUQ2IiBjeD0iMTUwIiBjeT0iMzYwIiByPSIxOSIvPg0KPGNpcmNsZSBmaWxsPSIjQzlDRUQ2IiBjeD0iMzc2IiBjeT0iMzYwIiByPSIxOSIvPg0KPC9nPjwvc3ZnPg==" alt="">Mi Furgo</h1>
         <div class="pills"><button class="btnpc" id="btnInstalar" style="background:var(--blue);color:var(--onacc);border-color:transparent">📲<span> Instalar</span></button><button class="btnpc" id="btnPantalla" aria-label="Pantalla completa">⛶<span> Pantalla completa</span></button></div>
       </div>
       <div class="grid g2">
@@ -287,7 +291,7 @@
       <div class="card" style="margin-top:16px">
         <div class="head"><h2>Consumo de los equipos</h2><span class="sub">aproximado</span></div>
         <div class="kv" id="consumo">
-          <span>Raspberry (cámaras)</span><b id="cRpi">—</b>
+          <span>Raspberry</span><b id="cRpi">—</b>
           <span>ESP de la nevera</span><b id="cEsp">—</b>
           <span>Total al día</span><b id="cTot">—</b>
         </div>
@@ -400,6 +404,7 @@
               <span>Temperatura objetivo</span><b id="fTgt2">--</b>
               <span>Voltaje de entrada</span><b id="fVolt">--</b>
               <span>Modo</span><b id="fMode">--</b>
+              <span>Compresor</span><b id="fComp" class="comp">--</b>
             </div>
           </div>
           <div class="card">
@@ -476,9 +481,8 @@ if(matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches)
 document.addEventListener('click',async e=>{
   if(e.target.closest&&e.target.closest('#btnInstalar')){
     if(avisoInstalar){avisoInstalar.prompt();await avisoInstalar.userChoice;avisoInstalar=null;return}
-    alert(location.protocol!=='https:'
-      ?'Para instalarla con el icono de la furgo, abre esta dirección en Chrome (con Tailscale activado): https://furgo-cerebro.tail7146d0.ts.net y vuelve a pulsar Instalar.'
-      :'Pulsa el menú ⋮ de Chrome (arriba a la derecha) y elige "Instalar aplicación" o "Añadir a pantalla de inicio".');return}
+    if(location.protocol!=='https:'){location.href='https://furgo-cerebro.tail7146d0.ts.net/#k='+CLAVE;return}
+    alert('Pulsa el menú ⋮ de Chrome (arriba a la derecha) y elige "Instalar aplicación" o "Añadir a pantalla de inicio".');return}
   if(e.target.id==='instalarSi'&&avisoInstalar){avisoInstalar.prompt();await avisoInstalar.userChoice;avisoInstalar=null}
   if(e.target.id==='instalarSi'||e.target.id==='instalarNo'){const b=document.getElementById('instalar');b.hidden=true;b.style.display='none'}});
 </script>
@@ -568,7 +572,7 @@ document.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{const k=b.datas
 /* ---------- batería (LiFePO4 12 V aprox.) ---------- */
 function socFromV(v){const t=[[12.0,0],[12.8,10],[13.0,30],[13.1,50],[13.2,70],[13.3,90],[13.4,100]];
   if(v<=t[0][0])return 0;for(let i=1;i<t.length;i++){if(v<=t[i][0]){const[a,b]=[t[i-1],t[i]];return a[1]+(v-a[0])/(b[0]-a[0])*(b[1]-a[1])}}return 100}
-const CAIDA_CABLE=1.0;  /* voltios que se pierden en el cable hasta la nevera */
+const CAIDA_CABLE=0;  /* la nevera en reposo mide lo mismo que la batería */  /* voltios que se pierden en el cable hasta la nevera */
 function renderBatt(){
   const b=S.batt;
   if(!b.desdeNevera){ /* esperando datos reales */
@@ -583,7 +587,7 @@ function renderBatt(){
        + 1 V de caída en el cable. Corriente y autonomía: cuando pongamos el medidor. */
     $('bV').textContent=fmt(b.v,1)+' V';
     $('bA').textContent='—';$('bW').textContent='—';$('bH').textContent='—';
-    $('chgState').textContent=!nev.esp?'Nevera desconectada: último dato':b.sinCaida?'Medido por la nevera (apagada)':'Estimado: nevera en reposo +'+fmt(CAIDA_CABLE,1)+' V';
+    $('chgState').textContent=!nev.esp?'Nevera desconectada: último dato':b.sinCaida?'Medido por la nevera (apagada)':'Medido por la nevera en reposo';
     return}
   $('bV').textContent=fmt(b.v,2)+' V';
   $('bA').textContent=(b.a>0?'+':'')+fmt(b.a)+' A';
@@ -626,6 +630,11 @@ function renderFridge(){
   $('fIn').textContent=f.on?fmt(f.temp)+' °C':'—';
   $('fVolt').textContent=fmt(f.volt)+' V';
   $('fMode').textContent=f.mode==='ECO'?'Ahorro':'Máximo';
+  /* Compresor: la nevera no lo dice; se deduce de la caída de tensión respecto al
+     máximo de los últimos 15 min (con el compresor parado no cae casi nada). */
+  {const ref=S.batt.vEst,c=$('fComp');
+   if(!f.on||!ref||!f.volt){c.className='comp';c.innerHTML='<i></i>'+(f.on?'—':'Parado')}
+   else{const on=nev.comp!=null?nev.comp:ref-f.volt>=0.3;c.className='comp'+(on?' on':'');c.innerHTML='<i></i>'+(on?'En marcha':'Parado')}}
   $('fDial').classList.toggle('off',!f.on);$('fDial').classList.toggle('max',f.mode==='MAX');
   $('fPower').classList.toggle('on',f.on);
   document.querySelectorAll('#fModeSeg button').forEach(b=>b.classList.toggle('sel',b.dataset.m===f.mode));
@@ -656,8 +665,14 @@ $('fMinus').onclick=()=>{const t=Math.max(-20,S.fridge.target-1);if(nevOrden('ob
 $('fPower').onclick=()=>{const on=!S.fridge.on;if(nevOrden('encendida',on?'ON':'OFF','Nevera '+(on?'encendiéndose':'apagándose'))){S.fridge.on=on;renderFridge()}};
 document.querySelectorAll('#fModeSeg button').forEach(b=>b.onclick=()=>{if(nevOrden('modo',b.dataset.m,'Modo '+(b.dataset.m==='ECO'?'ahorro':'máximo'))){S.fridge.mode=b.dataset.m;renderFridge()}});
 document.querySelectorAll('#protSeg button').forEach(b=>b.onclick=()=>{const v={L:'BAJA',M:'MEDIA',H:'ALTA'}[b.dataset.p];if(nevOrden('proteccion',v,'Protección de batería: '+b.firstChild.textContent)){S.fridge.prot=b.dataset.p;renderFridge()}});
+/* hora del último dato de cada equipo (para decir desde cuándo está desconectado) */
+let visto={nev:0,pi:0};try{visto=Object.assign(visto,JSON.parse(localStorage.getItem('furgoVisto')||'{}'))}catch(e){}
+function vistoPon(q,t){if(t>visto[q]){visto[q]=t;try{localStorage.setItem('furgoVisto',JSON.stringify(visto))}catch(e){}}}
+const red={senalNev:null,s4g:null};
 function nevMensaje(k,v){
   const f=S.fridge;
+  if(k==='visto'&&v){vistoPon('nev',+v*1000);return}
+  if(k==='senal'&&v){red.senalNev=+v;return}
   if(k==='status'){nev.esp=v==='online';conex.nev=nev.esp;conexRender()}
   else if(k==='conectada'){nev.conectada=v==='ON'}
   else if(k==='nombre'){nev.nombre=v}
@@ -665,6 +680,7 @@ function nevMensaje(k,v){
   else if(k==='temperatura'&&v){f.temp=+v;nev.real=true}
   else if(k==='objetivo'&&v){f.target=Math.round(+v);nev.real=true}
   else if(k==='voltaje'&&v){f.volt=+v}
+  else if(k==='compresor'&&v){nev.comp=v==='ON'}
   else if(k==='bateria_v'&&v){S.batt.vEst=+v;S.batt.deEsp=true;renderBatt()}
   else if(k==='registro'&&v){regMensaje(v)}
   else if(k==='encendida'&&v){f.on=v==='ON'}
@@ -903,9 +919,9 @@ function cxPon(id,estado,texto){const e=$(id);e.className='cx '+(estado===true?'
 function conexRender(){
   cxPon('cxNet',conex.net,'Internet');
   cxPon('cxNev',!conex.net?false:nev.esp?(nev.conectada?true:'medio'):(conex.nev===null?null:false),'Nevera');
-  cxPon('cxPi',!conex.net?false:conex.pi===null?null:conex.pi,'Cámaras');
+  cxPon('cxPi',!conex.net?false:conex.pi===null?null:conex.pi,'Raspberry');
   $('cxNev').title=!nev.esp?'El ESP de la nevera no está conectado':nev.conectada?'Nevera conectada':'El ESP está conectado pero no encuentra la nevera';
-  $('cxPi').title=conex.pi?'Raspberry encendida: cámaras y vigilancia funcionan':'Raspberry apagada: sin cámaras ni vigilancia';if(window.consumoRender)consumoRender()}
+  $('cxPi').title=conex.pi?'Raspberry encendida':'Raspberry apagada (la nevera y la batería siguen funcionando)';if(window.consumoRender)consumoRender()}
 // si a los 8 s no ha llegado nada de un aparato, se da por apagado
 setTimeout(()=>{if(conex.nev===null)conex.nev=false;if(conex.pi===null)conex.pi=false;conexRender()},8000);
 setInterval(conexRender,2000);
@@ -1009,11 +1025,27 @@ window.consumoRender=function(){
 setInterval(consumoRender,3000);
 
 /* ---------- avisos ---------- */
+function horaTxt(t){
+  if(!t)return'';const d=new Date(t),hoy=new Date(),h=d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+  const ayer=new Date(hoy-864e5);
+  const dia=d.toDateString()===hoy.toDateString()?'hoy':d.toDateString()===ayer.toDateString()?'ayer':d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'});
+  const m=Math.round((Date.now()-t)/6e4),hace=m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' días';
+  return ' desde '+dia+' a las '+h+' (hace '+hace+')'}
 function alerts(){
   const a=[];
+  if(conex.net===false)a.push('🔴 Este aparato no tiene internet: no se puede ver la furgo');
+  else{
+    const nevOff=nev.esp===false||conex.nev===false,piOff=conex.pi===false;
+    if(nevOff&&piOff)a.push('🔴 Todo desconectado: la furgo está sin internet (router 4G) o sin corriente');
+    if(nevOff)a.push('🔴 ESP de la nevera desconectado'+horaTxt(visto.nev));
+    else if(nev.esp&&!nev.conectada)a.push('🟠 El ESP no encuentra la nevera por Bluetooth');
+    if(piOff)a.push('🔴 Raspberry desconectada'+horaTxt(visto.pi));
+    if(!nevOff&&red.senalNev!=null&&red.senalNev<-75)a.push('🟠 Wifi débil en la furgo ('+Math.round(red.senalNev)+' dBm)');
+    if(!piOff&&red.s4g&&red.s4g.b<=Math.max(1,Math.round(red.s4g.max*0.4)))a.push('🟠 Señal de internet 4G mala ('+red.s4g.b+' de '+red.s4g.max+' rayas)');
+  }
   if(S.sw.greyAlert&&S.water.grey!=null&&S.water.grey>=80)a.push('🟠 Depósito de agua sucia al '+Math.round(S.water.grey)+'%');
   if(S.sw.freshAlert&&S.water.fresh!=null&&S.water.fresh<=20)a.push('🟠 Queda poca agua limpia');
-  if(S.batt.desdeNevera&&socFromV(S.batt.v)<25)a.push('🔴 Batería baja');
+  if(S.batt.desdeNevera&&socFromV(S.batt.v)<25)a.push('🔴 Batería baja: '+fmt(S.batt.v,1)+' V (unos '+Math.round(socFromV(S.batt.v))+' %)');
   if(S.fridge.on&&S.fridge.temp>S.fridge.target+6)a.push('🔴 La nevera está caliente');
   return a;
 }
@@ -1070,12 +1102,17 @@ if(window.mqtt){
   cli.on('offline',()=>{conex.net=false;conexRender();espPill('Sin internet','off')});
   cli.on('reconnect',()=>{conex.net='medio';conexRender()});
   cli.on('error',()=>espPill('Sin conexión al servidor','off'));
-  cli.on('message',(t,m)=>{
+  cli.on('message',(t,m,pk)=>{
+    /* un dato nuevo (no guardado de antes) de la nevera = está conectada ahora */
+    if(t.startsWith(NEV)&&pk&&!pk.retain&&/^(temperatura|voltaje|objetivo|encendida|modo)$/.test(t.slice(NEV.length))&&!nev.conectada){nev.conectada=true;nevEstado();conexRender()}
     const v=m.toString();
+    if(pk&&!pk.retain){if(t.startsWith(NEV))vistoPon('nev',Date.now());else if(t.startsWith(CEREBRO))vistoPon('pi',Date.now())}
     if(t.startsWith(NEV)){if(!t.startsWith(NEV+'cambiar/'))nevMensaje(t.slice(NEV.length),v);return}
     if(t.startsWith(CEREBRO)){
       const k=t.slice(CEREBRO.length);
       if(k==='status'){esp.cerebro=v==='online';conex.pi=esp.cerebro;conexRender();espEstado()}
+      else if(k==='visto'&&v)vistoPon('pi',+v*1000);
+      else if(k==='senal_4g'&&v){try{red.s4g=JSON.parse(v)}catch(e){}}
       else if(k==='vigilancia')esp.vig=v==='ON';
       else if(/^cam\d+\/grabando$/.test(k)){const c=S.cams.find(x=>x.id===k.split('/')[0]);if(c){c.grabando=v==='ON';fotoTexto(c)}esp.grabando=S.cams.some(x=>x.grabando)}
       else if(k==='ultimo_aviso'&&v)$('espAviso').textContent='a las '+v.slice(0,5);
