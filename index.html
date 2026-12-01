@@ -587,7 +587,7 @@ function renderBatt(){
        + 1 V de caída en el cable. Corriente y autonomía: cuando pongamos el medidor. */
     $('bV').textContent=fmt(b.v,1)+' V';
     $('bA').textContent='—';$('bW').textContent='—';$('bH').textContent='—';
-    $('chgState').textContent=!nev.esp?'Nevera desconectada: último dato':b.sinCaida?'Medido por la nevera (apagada)':'Medido por la nevera en reposo';
+    $('chgState').textContent=b.epever?'Medido por el regulador solar':!nev.esp?'Nevera desconectada: último dato':b.sinCaida?'Medido por la nevera (apagada)':'Medido por la nevera en reposo';
     return}
   $('bV').textContent=fmt(b.v,2)+' V';
   $('bA').textContent=(b.a>0?'+':'')+fmt(b.a)+' A';
@@ -1060,7 +1060,10 @@ function tick(){
   const f=S.fridge,h=S.heater;
   $('clock').textContent=new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
   /* nevera apagada: no pasa corriente por el cable, no hay caída que sumar */
-  if(nev.real&&!f.on&&f.volt>0){S.batt.desdeNevera=true;S.batt.v=f.volt;S.batt.sinCaida=true}
+  S.batt.epever=false;
+  /* regulador EPEVER conectado: voltaje real medido en la batería */
+  if(sol.conectado===1&&sol.bat_v>0&&conex.pi!==false){S.batt.desdeNevera=true;S.batt.v=sol.bat_v;S.batt.sinCaida=true;S.batt.epever=true}
+  else if(nev.real&&!f.on&&f.volt>0){S.batt.desdeNevera=true;S.batt.v=f.volt;S.batt.sinCaida=true}
   else if(S.batt.vEst){S.batt.desdeNevera=true;S.batt.v=S.batt.vEst;S.batt.sinCaida=false}
   else if(nev.real&&f.volt>0){S.batt.desdeNevera=true;S.batt.v=f.volt+CAIDA_CABLE}
   $('iIn').textContent=S.inside==null?'—':fmt(S.inside)+'°';$('iOut').textContent=S.out==null?'—':S.out+'°';$('iFr').textContent=nev.real&&f.on?fmt(f.temp)+'°':'—';
