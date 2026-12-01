@@ -824,6 +824,7 @@ function solMensaje(k,v){
   if(!sol.real){sol.real=true;sol.historia=[];sol.dias=[];$('solPill').className='pill';$('solPill').innerHTML='<i></i>En directo'}
   if(k==='historia'||k==='dias'){try{sol[k]=JSON.parse(v)}catch(e){}}
   else sol[k]=k==='estado'?v:+v;
+  if(k==='temp'&&!isNaN(+v))S.inside=+v;   /* temperatura interior: la del regulador EPEVER */
   solRender();
 }
 function solRender(){
