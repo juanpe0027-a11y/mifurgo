@@ -745,7 +745,7 @@ S.cams.forEach(c=>{
   const d=document.createElement('div');d.className='cam';
   d.innerHTML='<canvas width="480" height="270"></canvas>'+(c.real?'<img class="real" alt="">':'')+
     '<span class="live">'+(c.real?'FOTO':'EN DIRECTO')+'</span><span class="tag">'+c.name+(c.real?' · ▶ toca para el directo':'')+'</span><span class="ts"></span>';
-  d.onclick=()=>{if(c.real&&c.fotoErr&&ABRIR_RASPI){location.href=TS_APP+'#k='+CLAVE+'&camaras';return}
+  d.onclick=()=>{if(c.real&&c.fotoErr&&ABRIR_RASPI){location.href=TS_APP+'?camaras#k='+CLAVE;return}
     modalCam=c;$('mTag').textContent=c.name;$('mImg').style.display='none';$('modal').classList.add('open');
     if(c.real){vid.desde=Date.now();vid.err=false;drawWait($('mCanvas'),'Conectando con la Raspberry…','El directo tarda unos segundos en arrancar');camVideoUpdate()}};
   c.el=d;$('cgrid').appendChild(d);
@@ -802,7 +802,7 @@ function calidadRender(){document.querySelectorAll('#calidadSeg button').forEach
 document.querySelectorAll('#calidadSeg button').forEach(b=>b.onclick=()=>{vid.calidad=b.dataset.q;try{localStorage.setItem('furgoCalidad',vid.calidad)}catch(e){}
   calidadRender();vidParar();camVideoUpdate();toast(vid.calidad==='ahorro'?'Modo ahorro':'Modo normal')});
 calidadRender();
-if(/&camaras/.test(location.hash))setTimeout(()=>go('camaras'),0);
+if(location.search==='?camaras')setTimeout(()=>go('camaras'),0);
 setInterval(camVideoUpdate,1000);
 document.addEventListener('visibilitychange',()=>{camVideoUpdate();fotosActualizar(true)});
 document.addEventListener('click',e=>{if(e.target.closest('[data-go="camaras"]'))setTimeout(()=>fotosActualizar(true),50)});
