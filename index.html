@@ -730,7 +730,7 @@ const RASPI_TS_DEFECTO='100.112.219.35';
 const DESDE_TS=location.protocol==='https:'&&location.hostname.endsWith('.ts.net');
 const DESDE_RASPI=DESDE_TS||(/^https?:$/.test(location.protocol)&&location.port==='8080');
 /* vídeo y fotos: por https (puerto 8443 de Tailscale) si la app se abrió así */
-function vidBase(){return DESDE_TS?'https://'+location.hostname+':8443/':'http://'+raspiIp+':8090/'}
+function vidBase(){return DESDE_TS?'https://'+location.hostname+':8443/':location.protocol==='https:'?'https://furgo-cerebro.tail7146d0.ts.net:8443/':'http://'+raspiIp+':8090/'}
 let raspiIp=DESDE_RASPI?location.hostname:RASPI_TS_DEFECTO;
 const PAUSA_MIN=2, FOTO_CADA=30;
 const vid={hls:null,el:null,url:null,desde:0,err:false,motivo:'',
