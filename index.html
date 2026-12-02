@@ -736,19 +736,24 @@ const PAUSA_MIN=2, FOTO_CADA=30;
 const vid={hls:null,el:null,url:null,desde:0,err:false,motivo:'',
   calidad:(()=>{try{return localStorage.getItem('furgoCalidad')||'ahorro'}catch(e){return 'ahorro'}})()};
 const SIN1='No llega el vídeo',SIN2='Activa Tailscale en el móvil';
+/* El navegador de Samsung no deja que la web pública entre en la red de la
+   furgo: en ese caso se abre la misma app servida por la Raspberry. */
+const TS_APP='https://furgo-cerebro.tail7146d0.ts.net/';
+const ABRIR_RASPI=location.protocol==='https:'&&!DESDE_TS;
 const camCanvases=[];
 S.cams.forEach(c=>{
   const d=document.createElement('div');d.className='cam';
   d.innerHTML='<canvas width="480" height="270"></canvas>'+(c.real?'<img class="real" alt="">':'')+
     '<span class="live">'+(c.real?'FOTO':'EN DIRECTO')+'</span><span class="tag">'+c.name+(c.real?' · ▶ toca para el directo':'')+'</span><span class="ts"></span>';
-  d.onclick=()=>{modalCam=c;$('mTag').textContent=c.name;$('mImg').style.display='none';$('modal').classList.add('open');
+  d.onclick=()=>{if(c.real&&c.fotoErr&&ABRIR_RASPI){location.href=TS_APP+'#k='+CLAVE+'&camaras';return}
+    modalCam=c;$('mTag').textContent=c.name;$('mImg').style.display='none';$('modal').classList.add('open');
     if(c.real){vid.desde=Date.now();vid.err=false;drawWait($('mCanvas'),'Conectando con la Raspberry…','El directo tarda unos segundos en arrancar');camVideoUpdate()}};
   c.el=d;$('cgrid').appendChild(d);
   if(!c.real)camCanvases.push({cv:d.querySelector('canvas'),ts:d.querySelector('.ts'),c});
   else{drawWait(d.querySelector('canvas'),'Cargando foto…');
     const img=d.querySelector('img.real');
     img.onload=()=>{img.style.display='block';c.fotoHora=new Date();c.fotoErr=false;fotoTexto(c)};
-    img.onerror=()=>{img.style.display='none';c.fotoErr=true;drawWait(d.querySelector('canvas'),SIN1,SIN2);fotoTexto(c)}}
+    img.onerror=()=>{img.style.display='none';c.fotoErr=true;drawWait(d.querySelector('canvas'),ABRIR_RASPI?'Toca aquí para ver las cámaras':SIN1,ABRIR_RASPI?'Con Tailscale encendido':SIN2);fotoTexto(c)}}
 });
 function drawWait(cv,txt,txt2){const x=cv.getContext('2d');x.fillStyle='#111';x.fillRect(0,0,cv.width,cv.height);
   x.textAlign='center';x.fillStyle='#8aa';x.font=Math.round(cv.width/24)+'px sans-serif';
@@ -797,6 +802,7 @@ function calidadRender(){document.querySelectorAll('#calidadSeg button').forEach
 document.querySelectorAll('#calidadSeg button').forEach(b=>b.onclick=()=>{vid.calidad=b.dataset.q;try{localStorage.setItem('furgoCalidad',vid.calidad)}catch(e){}
   calidadRender();vidParar();camVideoUpdate();toast(vid.calidad==='ahorro'?'Modo ahorro':'Modo normal')});
 calidadRender();
+if(/&camaras/.test(location.hash))setTimeout(()=>go('camaras'),0);
 setInterval(camVideoUpdate,1000);
 document.addEventListener('visibilitychange',()=>{camVideoUpdate();fotosActualizar(true)});
 document.addEventListener('click',e=>{if(e.target.closest('[data-go="camaras"]'))setTimeout(()=>fotosActualizar(true),50)});
