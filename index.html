@@ -327,7 +327,7 @@
             <canvas class="gcv" id="gBat" aria-label="Gráfica del voltaje de la batería de hoy"></canvas>
           </div>
           <div id="graSem" hidden>
-            <div class="gtit"><span>Energía solar por día (kWh)</span><b id="gDiasTot"></b></div>
+            <div class="gtit"><span>Producción solar (W)</span><b id="gDiasTot"></b></div>
             <canvas class="gcv" id="gDias" style="height:200px" aria-label="Gráfica de energía solar de los últimos 7 días"></canvas>
           </div>
           <div class="gtip" id="gTip"></div>
@@ -884,7 +884,7 @@ $('mClose').onclick=closeModal;$('modal').onclick=e=>{if(e.target.id==='modal')c
      dias     = JSON [[fecha "AAAA-MM-DD", kWh], ...] (últimos 7 días)
    Mientras no lleguen, todo pone "—" y las gráficas "Sin datos todavía". */
 const SOL_PICO=400; // vatios de placas instalados (para la barra)
-const sol={real:false,pv_v:null,pv_w:null,carga_a:null,estado:null,kwh_hoy:null,temp:null,historia:[],dias:[]};
+const sol={real:false,pv_v:null,pv_w:null,carga_a:null,estado:null,kwh_hoy:null,temp:null,historia:[],dias:[],vatios:[]};
 const ESTADOS={'0':'Sin carga','1':'Flotación','2':'Carga rápida','3':'Absorción'};
 function solMensaje(k,v){
   if(!sol.real){sol.real=true;sol.historia=[];sol.dias=[];$('solPill').className='pill';$('solPill').innerHTML='<i></i>En directo'}
@@ -893,6 +893,7 @@ function solMensaje(k,v){
   if(k==='temp'&&!isNaN(+v))S.inside=+v;   /* temperatura interior: la del regulador EPEVER */
   solRender();
 }
+function vatiosMensaje(v){try{const j=JSON.parse(v);sol.vatios=j.v.map((w,i)=>[(j.i+i)*1200e3+600e3,w]).filter(p=>p[1]!=null&&p[0]<Date.now()+600e3)}catch(e){return}graDibujar()}
 function solRender(){
   const n=(x,d,u)=>x==null||isNaN(x)?'—':fmt(x,d)+u;
   $('solW').textContent=sol.pv_w==null?'—':Math.round(sol.pv_w);
@@ -908,7 +909,7 @@ let graModo='hoy';
 document.querySelectorAll('#graSeg button').forEach(b=>b.onclick=()=>{graModo=b.dataset.g;
   document.querySelectorAll('#graSeg button').forEach(x=>x.classList.toggle('sel',x===b));
   $('graHoy').hidden=graModo!=='hoy';$('graSem').hidden=graModo==='hoy';$('gTip').style.display='none';graDibujar()});
-function cssVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function cssVar(n){return getComputedStyle(document.body).getPropertyValue(n).trim()}
 function graLienzo(cv){
   const r=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!w)return null;
   if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}
@@ -949,19 +950,25 @@ function graDibujar(){
     const p=pW||pV;if(p)graTip(graHover,hhmm(p[0]),pW?p[1]+' W':fmt(p[1],2)+' V');
   }else{
     const c=graLienzo($('gDias'));if(!c)return;const{x,w,h}=c,D=sol.dias;
-    const max=Math.max(1,Math.ceil(Math.max(0,...D.map(d=>d[1]))*2)/2);
-    const ancho=(w-G.izq-G.der)/Math.max(1,D.length),Y=v=>G.arr+(h-G.arr-G.aba)*(1-v/max);
+    const P=sol.vatios,dia0=new Date();dia0.setHours(0,0,0,0);
+    const lim=[];for(let i=6;i>=-1;i--){const d=new Date(dia0);d.setDate(d.getDate()-i);lim.push(+d)}
+    const t0=lim[0],t1=lim[7],X=t=>G.izq+(w-G.izq-G.der)*(t-t0)/(t1-t0);
+    const max=Math.max(100,Math.ceil(Math.max(0,...P.map(p=>p[1]))/100)*100),Y=v=>G.arr+(h-G.arr-G.aba)*(1-v/max);
     const dias=['dom','lun','mar','mié','jue','vie','sáb'];
-    graEjes(c,0,max,2,v=>fmt(v,1),D.map((d,i)=>[G.izq+ancho*(i+.5),i===D.length-1?'hoy':dias[new Date(d[0]+'T12:00').getDay()]]));
-    let tip=null;
-    D.forEach((d,i)=>{const bx=G.izq+ancho*i+ancho*.2,bw=ancho*.6,y=Y(d[1]),y0=Y(0);
-      const sel=graHover&&graHover.id==='gDias'&&graHover.i===i;
-      x.fillStyle=cssVar('--amber');x.globalAlpha=graHover&&graHover.id==='gDias'&&!sel?.55:1;
-      const r=Math.min(4,bw/2,y0-y);x.beginPath();x.moveTo(bx,y0);x.lineTo(bx,y+r);x.arcTo(bx,y,bx+r,y,r);x.lineTo(bx+bw-r,y);x.arcTo(bx+bw,y,bx+bw,y+r,r);x.lineTo(bx+bw,y0);x.closePath();x.fill();x.globalAlpha=1;
-      if(sel)tip=[new Date(d[0]+'T12:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'short'}),fmt(d[1],2)+' kWh · '+Math.round(d[1]*1000/13.2)+' Ah']});
-    if(!D.length){x.fillStyle=cssVar('--muted');x.textAlign='center';x.fillText('Sin datos todavía',w/2,h/2)}
-    $('gDiasTot').textContent=D.length?'total '+fmt(D.reduce((a,d)=>a+d[1],0),1)+' kWh':'';
-    if(tip)graTip(graHover,tip[0],tip[1]);
+    graEjes(c,0,max,2,v=>Math.round(v),lim.slice(0,7).map((t,i)=>[(X(t)+X(lim[i+1]))/2,i===6?'hoy':dias[new Date(t).getDay()]]));
+    x.strokeStyle=cssVar('--line');x.globalAlpha=.5;lim.slice(1,7).forEach(t=>{x.beginPath();x.moveTo(Math.round(X(t))+.5,G.arr);x.lineTo(Math.round(X(t))+.5,h-G.aba);x.stroke()});x.globalAlpha=1;
+    const trozos=[];P.forEach((p,i)=>{if(!i||p[0]-P[i-1][0]>3600e3)trozos.push([]);trozos[trozos.length-1].push(p)});
+    trozos.forEach(T=>{const linea=()=>{x.beginPath();T.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1])))};
+      linea();x.lineTo(X(T[T.length-1][0]),Y(0));x.lineTo(X(T[0][0]),Y(0));x.closePath();x.globalAlpha=.22;x.fillStyle=cssVar('--amber');x.fill();x.globalAlpha=1;
+      linea();x.strokeStyle=cssVar('--amber');x.lineWidth=2;x.lineJoin='round';x.stroke()});
+    if(!P.length){x.fillStyle=cssVar('--muted');x.textAlign='center';x.fillText('Sin datos todavía',w/2,h/2)}
+    $('gDiasTot').textContent=P.length?'máx '+Math.max(...P.map(p=>p[1]))+' W · total '+fmt(D.reduce((a,d)=>a+d[1],0),1)+' kWh':'';
+    if(P.length&&graHover&&graHover.id==='gDias'){const t=t0+(graHover.px-G.izq)/(w-G.izq-G.der)*(t1-t0);
+      const p=P.reduce((a,b)=>Math.abs(b[0]-t)<Math.abs(a[0]-t)?b:a);
+      x.strokeStyle=cssVar('--muted');x.lineWidth=1;x.beginPath();x.moveTo(Math.round(X(p[0]))+.5,G.arr);x.lineTo(Math.round(X(p[0]))+.5,h-G.aba);x.stroke();
+      x.beginPath();x.arc(X(p[0]),Y(p[1]),4.5,0,7);x.fillStyle=cssVar('--amber');x.fill();
+      const f=new Date(p[0]),e=D.find(d=>d[0]===f.toLocaleDateString('sv-SE'));
+      graTip(graHover,f.toLocaleDateString('es-ES',{weekday:'short',day:'numeric'})+' '+hhmm(f.getHours()*60+f.getMinutes()),p[1]+' W'+(e?' · día '+fmt(e[1],2)+' kWh':''))}
   }
   if(!graHover)$('gTip').style.display='none';
 }
@@ -970,7 +977,7 @@ function graTip(hv,t1,t2){if(!hv)return;const t=$('gTip');t.innerHTML='<small>'+
   if(l+t.offsetWidth>card.width-8)l=hv.cx-card.left-t.offsetWidth-12;t.style.left=Math.max(8,l)+'px';t.style.top=(hv.cy-card.top-t.offsetHeight-10)+'px'}
 ['gSol','gBat','gDias'].forEach(id=>{const cv=$(id);
   const mover=e=>{const r=cv.getBoundingClientRect(),px=e.clientX-r.left;
-    if(id==='gDias'){const n=sol.dias.length,i=Math.floor((px-G.izq)/((r.width-G.izq-G.der)/n));graHover=i>=0&&i<n?{id,i,cx:e.clientX,cy:r.top+30}:null}
+    if(id==='gDias')graHover=px>=G.izq&&px<=r.width-G.der?{id,px,cx:e.clientX,cy:r.top+58}:null;
     else{const m=(px-G.izq)/(r.width-G.izq-G.der)*1440;graHover=m>=0&&m<=1440?{id,m,cx:e.clientX,cy:r.top+58}:null}
     graDibujar()};
   cv.addEventListener('pointermove',mover);cv.addEventListener('pointerdown',mover);
@@ -1233,6 +1240,7 @@ if(window.mqtt){
       else if(k==='ip_tailscale'&&v)camVideo(v);
       else if(k==='bateria_v'&&v){if(!S.batt.deEsp){S.batt.vEst=+v;renderBatt()}}
       else if(k.startsWith('solar/'))solMensaje(k.slice(6),v);
+      else if(k==='registro_vatios'&&v)vatiosMensaje(v);
       else if((k==='registro_dias'||k==='registro_horas')&&v)regMensajePi(k,v);
       espLedRender();camVideoUpdate();return}
     const k=t.slice(ESP_BASE.length);
