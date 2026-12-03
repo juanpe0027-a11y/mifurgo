@@ -111,6 +111,7 @@
   .comp.on i{background:var(--green);box-shadow:0 0 0 0 var(--green);animation:latido 1.6s infinite}
   @keyframes latido{0%{box-shadow:0 0 0 0 rgba(74,222,128,.6)}70%{box-shadow:0 0 0 8px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
   @media (prefers-reduced-motion:reduce){.comp.on i{animation:none}}
+  .regmas[hidden]{display:none!important}
   .regmas{display:block;margin:10px auto 0;padding:8px 16px;border-radius:9px;background:var(--card2);color:var(--text);font-weight:600;font-size:14px}
   .regvacio{color:var(--muted);font-size:14px;line-height:1.6;padding:18px 0}
   .solrow{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
@@ -363,7 +364,7 @@
               <table class="regtabla" id="regTablaMes"><thead><tr><th>Mes</th><th>Días</th><th>Cargado</th><th>Gastado</th><th>Solar</th></tr></thead><tbody></tbody></table>
             </div>
           </div>
-          <p class="sub" style="margin-top:10px">Cargado y gastado son aproximados: se calculan solo con el voltaje (batería de 300 Ah). Para medirlo exacto hace falta el cable del regulador o un medidor de corriente.</p>
+          <p class="sub" style="margin-top:10px">Todo medido por el regulador solar. Cargado es lo que dan las placas. Gastado sale con «—» porque el consumo no pasa por el regulador: hace falta un medidor de corriente.</p>
         </div>
         <div class="gtip" id="regTip"></div>
       </div>
@@ -1008,7 +1009,7 @@ const BAT_AH=300;
    y la base de datos de la Rpi (horas de 30 días + resumen por días de más de un año) */
 let reg=[],regEsp=[],regPi=[],regDiasPi=[],regVer=7,regFilas=14;
 function regLeer(v){try{return(JSON.parse(v).v||[]).map(a=>({h:a[0],min:a[1]/100,max:a[2]/100,med:a[3]/100}))}catch(e){return null}}
-function regJuntar(){const m=new Map();regEsp.forEach(p=>m.set(p.h,p));regPi.forEach(p=>m.set(p.h,p));
+function regJuntar(){const m=new Map();regPi.forEach(p=>m.set(p.h,p));
   reg=[...m.values()].sort((a,b)=>a.h-b.h);regRender()}
 function regMensaje(v){const r=regLeer(v);if(r){regEsp=r;regJuntar()}}
 function regMensajePi(k,v){
@@ -1025,8 +1026,8 @@ function regDias(){
 let regHover=null;
 /* todos los días: los de la base de datos y, encima, los calculados con las horas que hay */
 function regTodosDias(){const m=new Map();regDiasPi.forEach(d=>m.set(d.k,d));
-  regDias().forEach(d=>m.set(d.k,Object.assign({},m.get(d.k),d,{sol:(m.get(d.k)||{}).sol})));
   return[...m.values()].sort((a,b)=>a.k<b.k?-1:1)}
+function ah(s,x){return x==null?'—':s+Math.round(x)+' Ah'}
 function regVista(){const h1=reg.length?reg[reg.length-1].h:0;return reg.filter(p=>p.h>h1-regVer*24)}
 function regRender(){
   const dias=regTodosDias(),hay=reg.length>0||dias.length>0;
@@ -1037,15 +1038,15 @@ function regRender(){
   const lista=dias.slice().reverse();
   $('regTabla').tBodies[0].innerHTML=lista.slice(0,regFilas).map(d=>{
     const f=new Date(d.k+'T12:00'),n=d.k===hoy?'Hoy':f.toLocaleDateString('es-ES',lista.length>7?{weekday:'short',day:'numeric',month:'short'}:{weekday:'short',day:'numeric'});
-    return '<tr><td>'+n+'</td><td>'+fmt(d.min,1)+' V</td><td>'+fmt(d.max,1)+' V</td><td class="mas">+'+Math.round(d.mas)+' Ah</td><td class="menos">−'+Math.round(d.menos)+' Ah</td></tr>'}).join('');
+    return '<tr><td>'+n+'</td><td>'+fmt(d.min,1)+' V</td><td>'+fmt(d.max,1)+' V</td><td class="mas">'+ah('+',d.mas)+'</td><td class="menos">'+ah('−',d.menos)+'</td></tr>'}).join('');
   $('regMas').hidden=lista.length<=regFilas;
   // resumen por meses (cuando hay más de un mes)
-  const meses=new Map();dias.forEach(d=>{const k=d.k.slice(0,7);if(!meses.has(k))meses.set(k,{k,n:0,mas:0,menos:0,sol:0,haySol:false});
-    const o=meses.get(k);o.n++;o.mas+=d.mas;o.menos+=d.menos;if(d.sol!=null){o.sol+=d.sol;o.haySol=true}});
+  const meses=new Map();dias.forEach(d=>{const k=d.k.slice(0,7);if(!meses.has(k))meses.set(k,{k,n:0,mas:null,menos:null,sol:0,haySol:false});
+    const o=meses.get(k);o.n++;if(d.mas!=null)o.mas=(o.mas||0)+d.mas;if(d.menos!=null)o.menos=(o.menos||0)+d.menos;if(d.sol!=null){o.sol+=d.sol;o.haySol=true}});
   $('regMeses').hidden=meses.size<2;
   $('regTablaMes').tBodies[0].innerHTML=[...meses.values()].reverse().map(o=>{
     const n=new Date(o.k+'-15T12:00').toLocaleDateString('es-ES',{month:'long',year:'numeric'});
-    return '<tr><td>'+n+'</td><td>'+o.n+'</td><td class="mas">+'+Math.round(o.mas)+' Ah</td><td class="menos">−'+Math.round(o.menos)+' Ah</td><td>'+(o.haySol?fmt(o.sol/1000,1)+' kWh':'—')+'</td></tr>'}).join('');
+    return '<tr><td>'+n+'</td><td>'+o.n+'</td><td class="mas">'+ah('+',o.mas)+'</td><td class="menos">'+ah('−',o.menos)+'</td><td>'+(o.haySol?fmt(o.sol/1000,1)+' kWh':'—')+'</td></tr>'}).join('');
   regDibujar()}
 document.querySelectorAll('#regSeg button').forEach(b=>b.onclick=()=>{regVer=+b.dataset.d;
   document.querySelectorAll('#regSeg button').forEach(x=>x.classList.toggle('sel',x===b));regHover=null;regDibujar()});
