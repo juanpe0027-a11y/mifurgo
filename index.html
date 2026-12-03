@@ -200,6 +200,37 @@
     .tabbar .dot.on{display:block}
   }
 
+.tabbar button{min-width:0}
+  @media (max-width:820px){.tabbar{grid-template-columns:repeat(7,1fr)}.tabbar button{font-size:9px}}
+  /* ---------- configuración ---------- */
+  .opc{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .opc button{background:var(--card2);border:3px solid transparent;border-radius:16px;padding:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .opc button.sel{border-color:var(--blue)}
+  .opc img{width:84px;height:84px;object-fit:contain}
+  .mues{width:100%;height:84px;border-radius:10px;padding:9px;display:grid;gap:6px;text-align:left}
+  .mues i{border-radius:6px}
+  .wired{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+  .wired:first-of-type{border-top:0}
+  .wired .pill i{flex:none}
+  .ptitle h1 .logo.wc,.side .logo.wc{border-radius:50%;object-fit:contain}
+  .ptitle h1 .logo.wc{width:52px;height:52px}
+  /* ---------- estilo «Letra grande» ---------- */
+  #grande{display:none}
+  .e10{--bg:#12233D;--side:#0C192E;--card:#1B3154;--card2:#26406B;--line:#2B4874;--text:#E9F1FF;--muted:#B9CBE6;--blue:#FFD166;--blue2:#FFD166;--onacc:#2A2106;--title:#FFD166;--track:#0E1D36;--sw-off:#3A567F;--r:18px}
+  .e10 #grande{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:16px}
+  .e10 .tarj-bat{display:none}
+  .gbat{border-radius:18px;padding:14px 18px;background:#2E9E5B;color:#fff;text-align:left}
+  .gbat small{font-size:24px;display:flex;justify-content:space-between}
+  .gbat b{font-size:92px;line-height:1.05;font-weight:800}
+  .gfila{background:var(--card);border-radius:18px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;font-size:25px;width:100%;gap:10px}
+  .gfila span{white-space:nowrap;display:flex;align-items:center;gap:14px}.gfila svg{color:var(--blue);flex:none}
+  .gfila b{font-size:36px;font-weight:800;white-space:nowrap}.gfila.txt b{font-size:22px}
+  .e10 .card h2{font-size:22px}.e10 .kv{font-size:19px}.e10 .sub,.e10 .row .d,.e10 .solbig small{font-size:16px}
+  .e10 .row .t,.e10 .wired{font-size:20px}.e10 .regtabla{font-size:16px}.e10 .mini b{font-size:27px}.e10 .stat b{font-size:26px}
+  .e10 .pill,.e10 .cx{font-size:15px}.e10 .seg button{font-size:17px}.e10 .light{font-size:21px}.e10 .light small{font-size:15px}
+  .e10 .solbig b{font-size:60px;font-weight:700}.e10 .ptitle h1{font-size:28px}
+  @media (max-width:820px){.e10 .seg button{padding:9px 8px}.e10 .ptitle{flex-wrap:wrap}.e10 .cx{padding:6px 9px;font-size:14px}}
+
   /* ---------- MODO LIGERO (pantalla de la furgo, lenta) ---------- */
   .ligera *{animation:none!important;transition:none!important;box-shadow:none!important;text-shadow:none!important;filter:none!important}
   .ligera .dial.cold{background:#1E6FA8!important}
@@ -223,8 +254,9 @@
       <div class="ptitle"><h1><img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4NCjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSIjMEEyNTQwIi8+DQo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLDIwKSI+DQo8cG9seWdvbiBmaWxsPSIjRkZEMjFGIiBwb2ludHM9IjcyLDI1MCAxMjAsMjEyIDE5NiwxMDAgNDM2LDEwMCA0NTIsMTE2IDQ1MiwzNTIgNjYsMzUyIDY0LDMwMCIvPg0KPHBvbHlnb24gZmlsbD0iIzE2MzI0RiIgcG9pbnRzPSIxODQsMTMwIDI1MiwxMzAgMjUyLDIxMCAxNDQsMjEwIi8+DQo8cG9seWdvbiBmaWxsPSIjRDlBODAwIiBwb2ludHM9IjI2OCwxNTAgNDQwLDE1MCA0NDAsMTU1IDI2OCwxNTUiLz4NCjxwb2x5Z29uIGZpbGw9IiNEOUE4MDAiIHBvaW50cz0iMzUyLDE1NSAzNTYsMTU1IDM1NiwzMTggMzUyLDMxOCIvPg0KPHBvbHlnb24gZmlsbD0iI0Q5QTgwMCIgcG9pbnRzPSIyNTgsMTM4IDI2MiwxMzggMjYyLDM0MCAyNTgsMzQwIi8+DQo8cG9seWdvbiBmaWxsPSIjRDlBODAwIiBwb2ludHM9IjQwNCwyMTAgNDQwLDIxMCA0NDAsMjE2IDQwNCwyMTYiLz4NCjxwb2x5Z29uIGZpbGw9IiMyMjI2MkMiIHBvaW50cz0iNjAsMzE4IDQ1NiwzMTggNDU2LDM2MiA2MCwzNjIiLz4NCjxwb2x5Z29uIGZpbGw9IiNDOUNFRDYiIHBvaW50cz0iNzAsMjU4IDEwNCwyNDQgMTA2LDI2NiA3MiwyNzYiLz4NCjxwb2x5Z29uIGZpbGw9IiMyMjI2MkMiIHBvaW50cz0iMTgwLDE4NiAxOTYsMTg2IDE5NiwyMjIgMTgwLDIyMiIvPg0KPGNpcmNsZSBmaWxsPSIjMEEyNTQwIiBjeD0iMTUwIiBjeT0iMzYwIiByPSI1MiIvPg0KPGNpcmNsZSBmaWxsPSIjMEEyNTQwIiBjeD0iMzc2IiBjeT0iMzYwIiByPSI1MiIvPg0KPGNpcmNsZSBmaWxsPSIjMjIyNjJDIiBjeD0iMTUwIiBjeT0iMzYwIiByPSI0MiIvPg0KPGNpcmNsZSBmaWxsPSIjMjIyNjJDIiBjeD0iMzc2IiBjeT0iMzYwIiByPSI0MiIvPg0KPGNpcmNsZSBmaWxsPSIjQzlDRUQ2IiBjeD0iMTUwIiBjeT0iMzYwIiByPSIxOSIvPg0KPGNpcmNsZSBmaWxsPSIjQzlDRUQ2IiBjeD0iMzc2IiBjeT0iMzYwIiByPSIxOSIvPg0KPC9nPjwvc3ZnPg==" alt="">Mi Furgo</h1>
         <div class="pills"><button class="btnpc" id="btnInstalar" style="background:var(--blue);color:var(--onacc);border-color:transparent">📲<span> Instalar</span></button><button class="btnpc" id="btnPantalla" aria-label="Pantalla completa">⛶<span> Pantalla completa</span></button></div>
       </div>
+      <div id="grande"></div>
       <div class="grid g2">
-        <div class="card">
+        <div class="card tarj-bat">
           <div class="head"><h2>Batería auxiliar</h2><span class="sub" id="chgState">--</span></div>
           <div class="battrow">
             <div class="batt"><div class="fill" id="battFill"></div></div>
@@ -456,6 +488,18 @@
       <div class="ptitle"><h1>Luces</h1><button class="pill" id="allOff">Apagar todas</button></div>
       <div class="lgrid" id="lgrid"></div>
     </section>
+
+    <!-- ============ 7. CONFIGURACIÓN ============ -->
+    <section class="page" id="p-config">
+      <div class="ptitle"><h1>Configuración</h1></div>
+      <div class="grid g2">
+        <div class="card"><h2>Wifi</h2><div id="wifiLista"></div>
+          <p class="sub" style="margin-top:12px">Todo se conecta solo a DUCATO (furgo) o a la de casa. Aquí solo se ve: las claves no se cambian desde la app.</p></div>
+        <div class="card"><h2>Estilo</h2><div class="opc" id="opEstilo"></div></div>
+        <div class="card"><h2>Logo</h2><div class="opc" id="opLogo"></div>
+          <p class="sub" style="margin-top:12px">Se guarda en este móvil. El icono de la pantalla de inicio no cambia.</p></div>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -537,9 +581,10 @@ const ic={
   nevera:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 9h14M8 5v2M8 12v3"/>',
   agua:'<path d="M12 2.5S5 10 5 14.5a7 7 0 0014 0C19 10 12 2.5 12 2.5z"/>',
   camaras:'<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/>',
-  luces:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0012 3z"/>'
+  luces:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0012 3z"/>',
+  config:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>'
 };
-const pages=[['inicio','Batería'],['calefaccion','Calefacción'],['nevera','Nevera'],['agua','Agua'],['camaras','Cámaras'],['luces','Luces']];
+const pages=[['inicio','Batería'],['calefaccion','Calefacción'],['nevera','Nevera'],['agua','Agua'],['camaras','Cámaras'],['luces','Luces'],['config','Config.']];
 function navBtn(cls,[id,label],size){return `<button class="${cls}" data-go="${id}"><svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${ic[id]}</svg>${label}${id==='inicio'?'<span class="dot"></span>':''}</button>`}
 $('side').insertAdjacentHTML('beforeend',pages.map(p=>navBtn('navbtn',p,28)).join(''));
 $('tabbar').innerHTML=pages.map(p=>navBtn('',p,22)).join('');
@@ -551,6 +596,7 @@ function go(id){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 let start='inicio';try{start=localStorage.getItem('furgoPage')||'inicio'}catch(e){}
+if(!$('p-'+start))start='inicio';
 go(start);
 
 /* deslizar el dedo para cambiar de página */
@@ -1090,6 +1136,41 @@ renderLights();tick();setInterval(tick,LIGERA?4000:1500);if(!LIGERA)requestAnima
    El ESP32 de la furgo publica en estos canales y la app los lee
    desde cualquier sitio (casa, 4G...).
    ====================================================== */
+/* ---------- CONFIGURACIÓN: wifi, estilo y logo ---------- */
+const cfg={estilo:'normal',logo:'furgo'};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('furgoConfig')||'{}'))}catch(e){}
+const LOGO_FURGO=document.querySelector('.ptitle .logo').src,LOGO_WC='logo-windcamper.png';
+function opciones(id,campo,lista){$(id).innerHTML=lista.map(o=>'<button data-o="'+o[0]+'">'+o[2]+o[1]+'</button>').join('');
+  $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{cfg[campo]=b.dataset.o;try{localStorage.setItem('furgoConfig',JSON.stringify(cfg))}catch(e){}cfgPon()})}
+function cfgPon(){
+  document.body.classList.toggle('e10',cfg.estilo==='grande');
+  document.querySelectorAll('img.logo').forEach(i=>{i.src=cfg.logo==='wc'?LOGO_WC:LOGO_FURGO;i.classList.toggle('wc',cfg.logo==='wc')});
+  document.querySelectorAll('#opEstilo button').forEach(b=>b.classList.toggle('sel',b.dataset.o===cfg.estilo));
+  document.querySelectorAll('#opLogo button').forEach(b=>b.classList.toggle('sel',b.dataset.o===cfg.logo));
+  grandeRender();window.dispatchEvent(new Event('resize'))}
+opciones('opEstilo','estilo',[['normal','El de siempre','<span class="mues" style="background:#0A2540"><i style="background:#123459"></i><i style="background:#FF8A5B;width:60%"></i><i style="background:#123459"></i></span>'],
+  ['grande','Letra grande','<span class="mues" style="background:#12233D;grid-template-rows:2fr 1fr"><i style="background:#2E9E5B;color:#fff;font:800 26px sans-serif;padding:4px 8px">94%</i><i style="background:#FFD166"></i></span>']]);
+opciones('opLogo','logo',[['furgo','Furgo amarilla','<img alt="" src="'+LOGO_FURGO+'">'],['wc','Wind Camper','<img alt="" src="'+LOGO_WC+'">']]);
+/* resumen en grande: copia lo que ya enseña la app, no calcula nada */
+const GSOL='<circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M4 20l2-2M18 6l2-2"/>';
+const GTER='<path d="M10 14V5a2 2 0 014 0v9a4 4 0 11-4 0z"/>';
+$('grande').innerHTML='<div class="gbat" id="xgBat"><small><span>Batería</span><span id="xgV"></span></small><b id="xgSoc"></b></div>'+
+  [['Placas',GSOL,'xgSol',''],['Nevera',ic.nevera,'xgNev','nevera'],['Interior',GTER,'xgInt','calefaccion'],['Cámara 1',ic.camaras,'xgCam','camaras']].map(x=>
+  '<button class="gfila'+(x[2]==='xgCam'?' txt':'')+'"'+(x[3]?' data-go="'+x[3]+'"':'')+'><span><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">'+x[1]+'</svg>'+x[0]+'</span><b id="'+x[2]+'"></b></button>').join('');
+function grandeRender(){if(cfg.estilo!=='grande')return;
+  $('xgSoc').textContent=$('soc').textContent;$('xgV').textContent=$('bV').textContent;
+  const p=parseInt($('soc').textContent,10);$('xgBat').style.background=isNaN(p)?'#3A567F':p<20?'#C93B3B':p<40?'#B7791F':'#23854B';
+  $('xgSol').textContent=sol.real&&sol.pv_w!=null?Math.round(sol.pv_w)+' W':'—';
+  $('xgNev').textContent=$('iFr').textContent;$('xgInt').textContent=$('iIn').textContent;
+  $('xgCam').textContent=wifi.cam1.status==='online'?'Conectada':wifi.cam1.status?'Sin conexión':'—'}
+const wifi={cerebro:{},nevera:{},cam1:{},cam2:{}};
+function wifiMensaje(t,v){const m=t.slice(PREF.length).match(/^(cerebro|nevera|cam1|cam2)\/(red|status)$/);
+  if(m){wifi[m[1]][m[2]]=v;wifiRender()}}
+function wifiRender(){$('wifiLista').innerHTML=[['cerebro','Raspberry'],['nevera','Nevera'],['cam1','Cámara 1'],['cam2','Cámara 2']].map(x=>{
+  const w=wifi[x[0]],on=w.status==='online';return '<div class="wired"><span>'+x[1]+'</span><span class="pill'+(on?'':' off')+'"><i></i><span></span></span></div>'}).join('');
+  $('wifiLista').querySelectorAll('.pill span').forEach((e,i)=>{const w=wifi[['cerebro','nevera','cam1','cam2'][i]];
+    e.textContent=w.status==='online'?(w.red||'Conectada'):w.status?'Sin conexión':'Sin datos'})}
+wifiRender();cfgPon();setInterval(grandeRender,2000);
 const ESP_BASE=PREF+'cam1/';
 /* la Raspberry ("cerebro"): graba, avisa y da el vídeo */
 const CEREBRO=PREF+'cerebro/';
@@ -1108,7 +1189,7 @@ function durTxt(s){s=Math.floor(s);const d=Math.floor(s/86400),h=Math.floor(s%86
 if(window.mqtt){
   const cli=mqtt.connect('wss://broker.hivemq.com:8884/mqtt',{clientId:'furgo-app-'+Math.random().toString(16).slice(2,10),reconnectPeriod:4000,connectTimeout:10000});
   nevCli=cli;
-  cli.on('connect',()=>{conex.net=true;conexRender();espPill('Esperando a la cámara…','warn');cli.subscribe([ESP_BASE+'#',CEREBRO+'#',NEV+'#'])});
+  cli.on('connect',()=>{conex.net=true;conexRender();espPill('Esperando a la cámara…','warn');cli.subscribe([PREF+'cam2/red',PREF+'cam2/status',ESP_BASE+'#',CEREBRO+'#',NEV+'#'])});
   cli.on('offline',()=>{conex.net=false;conexRender();espPill('Sin internet','off')});
   cli.on('reconnect',()=>{conex.net='medio';conexRender()});
   cli.on('error',()=>espPill('Sin conexión al servidor','off'));
@@ -1116,6 +1197,7 @@ if(window.mqtt){
     /* un dato nuevo (no guardado de antes) de la nevera = está conectada ahora */
     if(t.startsWith(NEV)&&pk&&!pk.retain&&/^(temperatura|voltaje|objetivo|encendida|modo)$/.test(t.slice(NEV.length))&&!nev.conectada){nev.conectada=true;nevEstado();conexRender()}
     const v=m.toString();
+    wifiMensaje(t,v);if(t.startsWith(PREF+'cam2/'))return;
     if(pk&&!pk.retain){if(t.startsWith(NEV))vistoPon('nev',Date.now());else if(t.startsWith(CEREBRO))vistoPon('pi',Date.now())}
     if(t.startsWith(NEV)){if(!t.startsWith(NEV+'cambiar/'))nevMensaje(t.slice(NEV.length),v);return}
     if(t.startsWith(CEREBRO)){
