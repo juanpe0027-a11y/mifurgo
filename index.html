@@ -1391,7 +1391,7 @@ function vozResumen(){const a=alerts().map(x=>x.replace(/^\S+\s/,''));
 function vozPide(txt,fn){voz.pend={fn,t:Date.now()};return txt}
 function vozObjetivo(n){
   if(!Number.isInteger(n))return'La nevera solo admite grados enteros.';
-  if(n<-20||n>20)return'No puedo: la nevera va de menos 20 a 20 grados.';
+  if(n<-20||n>20)return'No puedo ponerla a '+vozGr(n)+': la nevera va de menos 20 a 20 grados. Ahora está puesta a '+vozGr(S.fridge.target)+'.';
   if(!S.fridge.on)return'La nevera está apagada. Enciéndela primero.';
   if(n===S.fridge.target)return'La nevera ya tiene puesto '+vozGr(n)+'.';
   if(!nevOrden('objetivo',n,'Objetivo: '+n+' °C'))return'No he podido mandar la orden.';
@@ -1451,10 +1451,10 @@ function vozInterpreta(frase){
     if(nums.length>1||s&&b||hay('medio|media|coma|punto'))return'No me ha quedado claro cuántos grados. Dime solo un número entero.';
     const n=nums[0];
     if(s||b){
-      if(n!=null&&/ (a|hasta|en) (los )?-?\d/.test(t)){
-        if(sube&&n<S.fridge.target||baja&&n>S.fridge.target)return'Ahora está puesta a '+vozGr(S.fridge.target)+'. Si quieres cambiarla, di «pon la nevera a '+vozGr(n)+'».';
-        return vozObjetivo(n)}
-      if(n!=null&&(n<=0||!Number.isInteger(n)))return'Dime cuántos grados enteros la subo o la bajo.';
+      if(n!=null&&!Number.isInteger(n))return'La nevera solo admite grados enteros.';
+      /* «sube a 13», «sube 13» (número grande o que se saldría de los límites) = ponla a 13; «sube 2» = dos más */
+      const fin=n==null?0:S.fridge.target+(s?n:-n);
+      if(n!=null&&(/ (a|hasta|en) (los )?-?\d/.test(t)||n<=0||fin>20||fin<-20||n>=6&&(s?n>S.fridge.target:n<S.fridge.target)))return vozObjetivo(n);
       const q=n==null?1:n;return vozObjetivo(S.fridge.target+(s?q:-q))}
     if(n!=null)return vozObjetivo(n);
     return'No me ha quedado claro. Di, por ejemplo: «pon la nevera a 4 grados».'}
