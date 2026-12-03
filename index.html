@@ -152,6 +152,7 @@
   .row:first-child{border-top:0}
   .row .t{font-size:16px}
   .row .d{font-size:12px;color:var(--muted)}
+  .hora{font:inherit;font-size:16px;font-weight:700;color:var(--text);background:rgba(127,127,127,.18);border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin-left:4px;color-scheme:dark}
 
   /* ---------- luces ---------- */
   .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
@@ -451,9 +452,10 @@
           </div>
           <div class="card">
             <h2>Programación</h2>
-            <div class="row"><div><div class="t">Encender por la mañana</div><div class="d">Todos los días a las 07:00</div></div><button class="switch" data-sw="prog1"></button></div>
-            <div class="row"><div><div class="t">Apagar por la noche</div><div class="d">Todos los días a las 00:30</div></div><button class="switch on" data-sw="prog2"></button></div>
+            <div class="row"><div><div class="t">Encender por la mañana</div><div class="d">Todos los días a las <input type="time" class="hora" data-hora="prog1" value="07:00" aria-label="Hora de encender"></div></div><button class="switch" data-sw="prog1"></button></div>
+            <div class="row"><div><div class="t">Apagar por la noche</div><div class="d">Todos los días a las <input type="time" class="hora" data-hora="prog2" value="00:30" aria-label="Hora de apagar"></div></div><button class="switch on" data-sw="prog2"></button></div>
             <div class="row"><div><div class="t">Apagar si la batería baja</div><div class="d">Por debajo de 12,2 V</div></div><button class="switch on" data-sw="prog3"></button></div>
+            <p class="sub" style="margin-top:10px">Se guarda en este móvil. Todavía no enciende ni apaga nada: falta conectar la calefacción.</p>
           </div>
         </div>
       </div>
@@ -558,6 +560,7 @@
       <div class="grid g2">
         <div class="card"><h2>Wifi</h2><div id="wifiLista"></div>
           <p class="sub" style="margin-top:12px">Todo se conecta solo a DUCATO (furgo) o a la de casa. Aquí solo se ve: las claves no se cambian desde la app.</p></div>
+        <div class="card"><h2>Hora</h2><div class="kv"><span>Hora de la Rpi</span><b id="rpiHora">—</b><span>Hora de este aparato</span><b id="miHora">—</b></div><p class="sub" id="rpiHoraTxt" style="margin-top:12px"></p></div>
         <div class="card"><h2>Estilo</h2><div class="opc" id="opEstilo"></div></div>
         <div class="card"><h2>Nombre</h2><form class="fila" id="cNomForm" style="margin-top:0"><input class="campo" id="cNom" maxlength="20" placeholder="Mi Furgo" aria-label="Nombre de la app"><button class="btn">Guardar</button></form></div>
         <div class="card"><h2>Logo</h2><div class="opc" id="opLogo"></div>
@@ -687,6 +690,13 @@ const swNames={pump:'Bomba de agua',boiler:'Agua caliente',greyAlert:'Aviso de a
   prog1:'Encendido de la mañana',prog2:'Apagado de la noche',prog3:'Apagado por batería baja',flock:'Bloqueo del panel'};
 document.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{const k=b.dataset.sw;S.sw[k]=!S.sw[k];b.classList.toggle('on',S.sw[k]);
   toast(swNames[k]+(S.sw[k]?': activado':': desactivado'))});
+
+/* programación de la calefacción: horas e interruptores guardados en este móvil */
+(function(){const G='furgoProg',K=['prog1','prog2','prog3'];let g={};try{g=JSON.parse(localStorage.getItem(G)||'{}')||{}}catch(e){}
+  const guardar=()=>{K.forEach(k=>g[k]=S.sw[k]);try{localStorage.setItem(G,JSON.stringify(g));return true}catch(e){toast('No se ha podido guardar en este móvil');return false}};
+  K.forEach(k=>{const b=document.querySelector('[data-sw="'+k+'"]');if(typeof g[k]==='boolean'){S.sw[k]=g[k];b.classList.toggle('on',g[k])}b.addEventListener('click',guardar)});
+  document.querySelectorAll('[data-hora]').forEach(i=>{const k='h_'+i.dataset.hora;if(/^\d\d:\d\d$/.test(g[k]||''))i.value=g[k];let antes=i.value;
+    i.onchange=()=>{if(!i.value){i.value=antes;return}antes=g[k]=i.value;if(guardar())toast(swNames[i.dataset.hora]+': '+i.value)}})})();
 
 /* ---------- batería (LiFePO4 12 V aprox.) ---------- */
 function socFromV(v){const t=[[12.0,0],[12.8,10],[13.0,30],[13.1,50],[13.2,70],[13.3,90],[13.4,100]];
@@ -1216,6 +1226,19 @@ renderLights();tick();setInterval(tick,LIGERA?4000:1500);if(!LIGERA)requestAnima
    El ESP32 de la furgo publica en estos canales y la app los lee
    desde cualquier sitio (casa, 4G...).
    ====================================================== */
+/* reloj de la Rpi: viene en la cabecera de su página, sin gastar casi datos */
+let rpiDesfase=null;
+function rpiHoraPinta(){if(!$('p-config').classList.contains('active'))return;const ahora=Date.now(),t=x=>new Date(x).toLocaleTimeString('es-ES'),d=x=>new Date(x).toLocaleDateString('es-ES');
+  $('miHora').textContent=t(ahora);const r=rpiDesfase===null?null:ahora+rpiDesfase,s=Math.round(Math.abs(rpiDesfase||0)/1000);
+  $('rpiHora').textContent=r===null?'—':t(r)+(d(r)!==d(ahora)?' · '+d(r):'');
+  $('rpiHoraTxt').textContent=!DESDE_RASPI?'La hora de la Rpi solo se ve abriendo la app desde la Rpi (Tailscale o wifi de la furgo).':r===null?'Sin respuesta de la Rpi.':s<=5?'La Rpi está en hora.':'La Rpi va '+(s<120?s+' segundos':s<7200?Math.round(s/60)+' minutos':s<172800?Math.round(s/3600)+' horas':Math.round(s/86400)+' días')+(rpiDesfase<0?' atrasada.':' adelantada.')}
+async function rpiHoraMira(){if(!DESDE_RASPI||document.hidden||!$('p-config').classList.contains('active'))return;
+  try{const a=Date.now(),r=await fetch('manifest.json',{method:'HEAD',cache:'no-store'}),b=Date.now(),h=Date.parse(r.headers.get('Date'));
+    rpiDesfase=r.ok&&isFinite(h)&&b-a<8000?h+500-(a+b)/2:null}catch(e){rpiDesfase=null}rpiHoraPinta()}
+setInterval(rpiHoraPinta,1000);setInterval(rpiHoraMira,60000);
+document.addEventListener('click',()=>setTimeout(()=>{if($('p-config').classList.contains('active')&&rpiDesfase===null)rpiHoraMira()},50));
+setTimeout(rpiHoraMira,500);
+
 /* ---------- CONFIGURACIÓN: wifi, estilo y logo ---------- */
 const cfg={estilo:'normal',logo:'furgo',nombre:'',foto:''};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('furgoConfig')||'{}'))}catch(e){}
