@@ -231,6 +231,20 @@
   .e10 .solbig b{font-size:60px;font-weight:700}.e10 .ptitle h1{font-size:28px}
   @media (max-width:820px){.e10 .seg button{padding:9px 8px}.e10 .ptitle{flex-wrap:wrap}.e10 .cx{padding:6px 9px;font-size:14px}}
 
+  /* ---------- estilo «Cristal» ---------- */
+  #cristal{display:none}
+  .e5{--bg:#3A3170;--side:#2A2358;--card:rgba(255,255,255,.17);--card2:rgba(255,255,255,.16);--line:rgba(255,255,255,.34);--text:#fff;--muted:#E6E1FA;--blue:#fff;--blue2:#fff;--onacc:#352C6B;--title:#fff;--track:rgba(255,255,255,.2);--sw-off:rgba(255,255,255,.28);--amber:#FFE27A;--orange:#FFC2A3;--r:26px;background:#3A3170}
+  .e5::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 20% 8%,#C9694C,transparent 55%),radial-gradient(circle at 92% 45%,#6A4BD0,transparent 60%),radial-gradient(circle at 18% 96%,#13819D,transparent 60%),#3A3170}
+  .e5 #cristal{display:grid;grid-template-columns:auto 1fr;gap:12px 16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:18px;margin-bottom:16px}
+  .e5 #cristal svg{width:150px;height:150px}
+  .e5 #cristal div{text-align:right}.e5 #cristal div b{display:block;font-size:42px;line-height:1.2}
+  .e5 #cristal svg text{fill:#fff;font-size:34px;font-weight:700}
+  .e5 .tarj-bat{display:none}
+  .e5 .switch.on::after{background:#352C6B}
+  .e5 .pill{color:#fff}.e5 .regtabla .mas{color:#B6FFD0}
+  .e5 .toast,.e5 .gtip{background:#2A2358}
+  @media (max-width:820px){.e5 .tabbar{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:30px;padding:9px 6px;background:rgba(42,35,88,.95)}.e5 main{padding-bottom:120px}}
+
   /* ---------- MODO LIGERO (pantalla de la furgo, lenta) ---------- */
   .ligera *{animation:none!important;transition:none!important;box-shadow:none!important;text-shadow:none!important;filter:none!important}
   .ligera .dial.cold{background:#1E6FA8!important}
@@ -247,14 +261,14 @@
     <div class="conex" id="conex" aria-live="polite">
       <span class="cx" id="cxNet" title="Conexión de esta pantalla a internet"><i></i>Internet</span>
       <span class="cx" id="cxNev" title="ESP de la nevera"><i></i>Nevera</span>
-      <span class="cx" id="cxPi" title="Raspberry"><i></i>Raspberry</span>
+      <span class="cx" id="cxPi" title="Rpi"><i></i>Rpi</span>
     </div>
     <!-- ============ 1. BATERÍA · NIVELES · TEMPERATURA ============ -->
     <section class="page" id="p-inicio">
       <div class="ptitle"><h1><img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4NCjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSIjMEEyNTQwIi8+DQo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLDIwKSI+DQo8cG9seWdvbiBmaWxsPSIjRkZEMjFGIiBwb2ludHM9IjcyLDI1MCAxMjAsMjEyIDE5NiwxMDAgNDM2LDEwMCA0NTIsMTE2IDQ1MiwzNTIgNjYsMzUyIDY0LDMwMCIvPg0KPHBvbHlnb24gZmlsbD0iIzE2MzI0RiIgcG9pbnRzPSIxODQsMTMwIDI1MiwxMzAgMjUyLDIxMCAxNDQsMjEwIi8+DQo8cG9seWdvbiBmaWxsPSIjRDlBODAwIiBwb2ludHM9IjI2OCwxNTAgNDQwLDE1MCA0NDAsMTU1IDI2OCwxNTUiLz4NCjxwb2x5Z29uIGZpbGw9IiNEOUE4MDAiIHBvaW50cz0iMzUyLDE1NSAzNTYsMTU1IDM1NiwzMTggMzUyLDMxOCIvPg0KPHBvbHlnb24gZmlsbD0iI0Q5QTgwMCIgcG9pbnRzPSIyNTgsMTM4IDI2MiwxMzggMjYyLDM0MCAyNTgsMzQwIi8+DQo8cG9seWdvbiBmaWxsPSIjRDlBODAwIiBwb2ludHM9IjQwNCwyMTAgNDQwLDIxMCA0NDAsMjE2IDQwNCwyMTYiLz4NCjxwb2x5Z29uIGZpbGw9IiMyMjI2MkMiIHBvaW50cz0iNjAsMzE4IDQ1NiwzMTggNDU2LDM2MiA2MCwzNjIiLz4NCjxwb2x5Z29uIGZpbGw9IiNDOUNFRDYiIHBvaW50cz0iNzAsMjU4IDEwNCwyNDQgMTA2LDI2NiA3MiwyNzYiLz4NCjxwb2x5Z29uIGZpbGw9IiMyMjI2MkMiIHBvaW50cz0iMTgwLDE4NiAxOTYsMTg2IDE5NiwyMjIgMTgwLDIyMiIvPg0KPGNpcmNsZSBmaWxsPSIjMEEyNTQwIiBjeD0iMTUwIiBjeT0iMzYwIiByPSI1MiIvPg0KPGNpcmNsZSBmaWxsPSIjMEEyNTQwIiBjeD0iMzc2IiBjeT0iMzYwIiByPSI1MiIvPg0KPGNpcmNsZSBmaWxsPSIjMjIyNjJDIiBjeD0iMTUwIiBjeT0iMzYwIiByPSI0MiIvPg0KPGNpcmNsZSBmaWxsPSIjMjIyNjJDIiBjeD0iMzc2IiBjeT0iMzYwIiByPSI0MiIvPg0KPGNpcmNsZSBmaWxsPSIjQzlDRUQ2IiBjeD0iMTUwIiBjeT0iMzYwIiByPSIxOSIvPg0KPGNpcmNsZSBmaWxsPSIjQzlDRUQ2IiBjeD0iMzc2IiBjeT0iMzYwIiByPSIxOSIvPg0KPC9nPjwvc3ZnPg==" alt="">Mi Furgo</h1>
         <div class="pills"><button class="btnpc" id="btnInstalar" style="background:var(--blue);color:var(--onacc);border-color:transparent">📲<span> Instalar</span></button><button class="btnpc" id="btnPantalla" aria-label="Pantalla completa">⛶<span> Pantalla completa</span></button></div>
       </div>
-      <div id="grande"></div>
+      <div id="grande"></div><div id="cristal"></div>
       <div class="grid g2">
         <div class="card tarj-bat">
           <div class="head"><h2>Batería auxiliar</h2><span class="sub" id="chgState">--</span></div>
@@ -323,18 +337,18 @@
       <div class="card" style="margin-top:16px">
         <div class="head"><h2>Consumo de los equipos</h2><span class="sub">aproximado</span></div>
         <div class="kv" id="consumo">
-          <span>Raspberry</span><b id="cRpi">—</b>
+          <span>Rpi</span><b id="cRpi">—</b>
           <span>ESP de la nevera</span><b id="cEsp">—</b>
           <span>Total al día</span><b id="cTot">—</b>
         </div>
-        <p class="sub" style="margin-top:10px">Calculado, no medido: Raspberry 3B unos 0,22 A y el ESP unos 0,04 A, tomados de la batería de 12 V. Sin contar la nevera.</p>
+        <p class="sub" style="margin-top:10px">Calculado, no medido: Rpi 3B unos 0,22 A y el ESP unos 0,04 A, tomados de la batería de 12 V. Sin contar la nevera.</p>
       </div>
       <!-- Registro de la batería: el ESP de la nevera guarda 14 días por horas;
-           la Raspberry lo guarda todo en su base de datos -->
+           la Rpi lo guarda todo en su base de datos -->
       <div class="card" style="margin-top:16px">
         <div class="head"><h2>Registro de la batería</h2></div>
         <div class="seg" id="regSeg" style="margin-bottom:12px"><button data-d="2">48 h</button><button data-d="7" class="sel">7 días</button><button data-d="30">30 días</button></div>
-        <div id="regVacio" class="regvacio">Todavía no hay registro. El ESP de la nevera apunta el voltaje cada hora y guarda 14 días aunque la Raspberry esté apagada; la Raspberry lo guarda todo en su base de datos.</div>
+        <div id="regVacio" class="regvacio">Todavía no hay registro. El ESP de la nevera apunta el voltaje cada hora y guarda 14 días aunque la Rpi esté apagada; la Rpi lo guarda todo en su base de datos.</div>
         <div id="regDatos" hidden>
           <div class="gtit"><span>Voltaje por hora (media, y franja entre mínimo y máximo)</span><b id="regAhora"></b></div>
           <p class="sub" id="regSub" style="margin:-4px 0 8px"></p>
@@ -767,11 +781,11 @@ $('allOff').onclick=()=>{S.lights.forEach(l=>l.on=false);renderLights();toast('T
 /* ---------- CÁMARAS ----------
    Cámaras reales: en la lista se ve una FOTO reciente (unos 15 KB, se
    renueva cada 30 s mientras estás en esta página). Al tocar una, se abre
-   en grande con VÍDEO EN DIRECTO desde la Raspberry por Tailscale.
+   en grande con VÍDEO EN DIRECTO desde la Rpi por Tailscale.
    Solo un vídeo a la vez, solo mientras miras, pausa a los 2 minutos.
      Ahorro 320×240 · ~20 MB/h (máx. 40)  |  Normal 640×480 · ~40 MB/h (máx. 100) */
 const RASPI_TS_DEFECTO='100.112.219.35';
-/* Si la app se ha abierto desde la Raspberry (por Tailscale o por la wifi de la
+/* Si la app se ha abierto desde la Rpi (por Tailscale o por la wifi de la
    furgo), se usa esa misma dirección para el vídeo y las fotos. */
 const DESDE_TS=location.protocol==='https:'&&location.hostname.endsWith('.ts.net');
 const DESDE_RASPI=DESDE_TS||(/^https?:$/.test(location.protocol)&&location.port==='8080');
@@ -783,7 +797,7 @@ const vid={hls:null,el:null,url:null,desde:0,err:false,motivo:'',
   calidad:(()=>{try{return localStorage.getItem('furgoCalidad')||'ahorro'}catch(e){return 'ahorro'}})()};
 const SIN1='No llega el vídeo',SIN2='Activa Tailscale en el móvil';
 /* El navegador de Samsung no deja que la web pública entre en la red de la
-   furgo: en ese caso se abre la misma app servida por la Raspberry. */
+   furgo: en ese caso se abre la misma app servida por la Rpi. */
 const TS_APP='https://furgo-cerebro.tail7146d0.ts.net/';
 const ABRIR_RASPI=location.protocol==='https:'&&!DESDE_TS;
 const camCanvases=[];
@@ -793,7 +807,7 @@ S.cams.forEach(c=>{
     '<span class="live">'+(c.real?'FOTO':'EN DIRECTO')+'</span><span class="tag">'+c.name+(c.real?' · ▶ toca para el directo':'')+'</span><span class="ts"></span>';
   d.onclick=()=>{if(c.real&&c.fotoErr&&ABRIR_RASPI){location.href=TS_APP+'?camaras#k='+CLAVE;return}
     modalCam=c;$('mTag').textContent=c.name;$('mImg').style.display='none';$('modal').classList.add('open');
-    if(c.real){vid.desde=Date.now();vid.err=false;drawWait($('mCanvas'),'Conectando con la Raspberry…','El directo tarda unos segundos en arrancar');camVideoUpdate()}};
+    if(c.real){vid.desde=Date.now();vid.err=false;drawWait($('mCanvas'),'Conectando con la Rpi…','El directo tarda unos segundos en arrancar');camVideoUpdate()}};
   c.el=d;$('cgrid').appendChild(d);
   if(!c.real)camCanvases.push({cv:d.querySelector('canvas'),ts:d.querySelector('.ts'),c});
   else{drawWait(d.querySelector('canvas'),'Cargando foto…');
@@ -864,7 +878,7 @@ const closeModal=()=>{$('modal').classList.remove('open');modalCam=null};
 $('mClose').onclick=closeModal;$('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
 
 /* ---------- placas solares y gráficas ----------
-   Datos reales: la Raspberry publica furgo-CLAVE/cerebro/solar/...
+   Datos reales: la Rpi publica furgo-CLAVE/cerebro/solar/...
      pv_v, pv_w, carga_a, estado, kwh_hoy, temp, bat_v
      historia = JSON [[minutoDelDía, W, V], ...]  (hoy, cada 5 min)
      dias     = JSON [[fecha "AAAA-MM-DD", kWh], ...] (últimos 7 días)
@@ -972,9 +986,9 @@ function cxPon(id,estado,texto){const e=$(id);e.className='cx '+(estado===true?'
 function conexRender(){
   cxPon('cxNet',conex.net,'Internet');
   cxPon('cxNev',!conex.net?false:nev.esp?(nev.conectada?true:'medio'):(conex.nev===null?null:false),'Nevera');
-  cxPon('cxPi',!conex.net?false:conex.pi===null?null:conex.pi,'Raspberry');
+  cxPon('cxPi',!conex.net?false:conex.pi===null?null:conex.pi,'Rpi');
   $('cxNev').title=!nev.esp?'El ESP de la nevera no está conectado':nev.conectada?'Nevera conectada':'El ESP está conectado pero no encuentra la nevera';
-  $('cxPi').title=conex.pi?'Raspberry encendida':'Raspberry apagada (la nevera y la batería siguen funcionando)';if(window.consumoRender)consumoRender()}
+  $('cxPi').title=conex.pi?'Rpi encendida':'Rpi apagada (la nevera y la batería siguen funcionando)';if(window.consumoRender)consumoRender()}
 // si a los 8 s no ha llegado nada de un aparato, se da por apagado
 setTimeout(()=>{if(conex.nev===null)conex.nev=false;if(conex.pi===null)conex.pi=false;conexRender()},8000);
 setInterval(conexRender,2000);
@@ -983,8 +997,8 @@ setInterval(conexRender,2000);
    furgo-CLAVE/nevera/registro = {"ahora":horaUnix,"v":[[horaUnix,min,max,media],...]}
    (voltios ×100, ya con la caída del cable) */
 const BAT_AH=300;
-/* dos fuentes que se juntan: el ESP (14 días, aunque la Raspberry esté apagada)
-   y la base de datos de la Raspberry (horas de 30 días + resumen por días de más de un año) */
+/* dos fuentes que se juntan: el ESP (14 días, aunque la Rpi esté apagada)
+   y la base de datos de la Rpi (horas de 30 días + resumen por días de más de un año) */
 let reg=[],regEsp=[],regPi=[],regDiasPi=[],regVer=7,regFilas=14;
 function regLeer(v){try{return(JSON.parse(v).v||[]).map(a=>({h:a[0],min:a[1]/100,max:a[2]/100,med:a[3]/100}))}catch(e){return null}}
 function regJuntar(){const m=new Map();regEsp.forEach(p=>m.set(p.h,p));regPi.forEach(p=>m.set(p.h,p));
@@ -1011,7 +1025,7 @@ function regRender(){
   const dias=regTodosDias(),hay=reg.length>0||dias.length>0;
   $('regVacio').hidden=hay;$('regDatos').hidden=!hay;if(!hay)return;
   if(reg.length){const ult=reg[reg.length-1];$('regAhora').textContent='última hora '+fmt(ult.med,2)+' V'}
-  $('regSub').textContent=dias.length?'Guardados '+dias.length+' días'+(regDiasPi.length?' en la Raspberry':' en el ESP'):'';
+  $('regSub').textContent=dias.length?'Guardados '+dias.length+' días'+(regDiasPi.length?' en la Rpi':' en el ESP'):'';
   const hoy=new Date().toLocaleDateString('sv-SE');
   const lista=dias.slice().reverse();
   $('regTabla').tBodies[0].innerHTML=lista.slice(0,regFilas).map(d=>{
@@ -1092,7 +1106,7 @@ function alerts(){
     if(nevOff&&piOff)a.push('🔴 Todo desconectado: la furgo está sin internet (router 4G) o sin corriente');
     if(nevOff)a.push('🔴 ESP de la nevera desconectado'+horaTxt(visto.nev));
     else if(nev.esp&&!nev.conectada)a.push('🟠 El ESP no encuentra la nevera por Bluetooth');
-    if(piOff)a.push('🔴 Raspberry desconectada'+horaTxt(visto.pi));
+    if(piOff)a.push('🔴 Rpi desconectada'+horaTxt(visto.pi));
     if(!nevOff&&red.senalNev!=null&&red.senalNev<-75)a.push('🟠 Wifi débil en la furgo ('+Math.round(red.senalNev)+' dBm)');
     if(!piOff&&red.s4g&&red.s4g.b<=Math.max(1,Math.round(red.s4g.max*0.4)))a.push('🟠 Señal de internet 4G mala ('+red.s4g.b+' de '+red.s4g.max+' rayas)');
   }
@@ -1143,13 +1157,14 @@ const LOGO_FURGO=document.querySelector('.ptitle .logo').src,LOGO_WC='logo-windc
 function opciones(id,campo,lista){$(id).innerHTML=lista.map(o=>'<button data-o="'+o[0]+'">'+o[2]+o[1]+'</button>').join('');
   $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{cfg[campo]=b.dataset.o;try{localStorage.setItem('furgoConfig',JSON.stringify(cfg))}catch(e){}cfgPon()})}
 function cfgPon(){
-  document.body.classList.toggle('e10',cfg.estilo==='grande');
+  document.body.classList.toggle('e10',cfg.estilo==='grande');document.body.classList.toggle('e5',cfg.estilo==='cristal');
   document.querySelectorAll('img.logo').forEach(i=>{i.src=cfg.logo==='wc'?LOGO_WC:LOGO_FURGO;i.classList.toggle('wc',cfg.logo==='wc')});
   document.querySelectorAll('#opEstilo button').forEach(b=>b.classList.toggle('sel',b.dataset.o===cfg.estilo));
   document.querySelectorAll('#opLogo button').forEach(b=>b.classList.toggle('sel',b.dataset.o===cfg.logo));
-  grandeRender();window.dispatchEvent(new Event('resize'))}
+  grandeRender();cristalRender();window.dispatchEvent(new Event('resize'))}
 opciones('opEstilo','estilo',[['normal','El de siempre','<span class="mues" style="background:#0A2540"><i style="background:#123459"></i><i style="background:#FF8A5B;width:60%"></i><i style="background:#123459"></i></span>'],
-  ['grande','Letra grande','<span class="mues" style="background:#12233D;grid-template-rows:2fr 1fr"><i style="background:#2E9E5B;color:#fff;font:800 26px sans-serif;padding:4px 8px">94%</i><i style="background:#FFD166"></i></span>']]);
+  ['grande','Letra grande','<span class="mues" style="background:#12233D;grid-template-rows:2fr 1fr"><i style="background:#2E9E5B;color:#fff;font:800 26px sans-serif;padding:4px 8px">94%</i><i style="background:#FFD166"></i></span>'],
+  ['cristal','Cristal','<span class="mues" style="background:linear-gradient(140deg,#C9694C,#6A4BD0 55%,#13819D)"><i style="background:rgba(255,255,255,.35)"></i><i style="background:rgba(255,255,255,.35)"></i><i style="background:rgba(255,255,255,.35)"></i></span>']]);
 opciones('opLogo','logo',[['furgo','Furgo amarilla','<img alt="" src="'+LOGO_FURGO+'">'],['wc','Wind Camper','<img alt="" src="'+LOGO_WC+'">']]);
 /* resumen en grande: copia lo que ya enseña la app, no calcula nada */
 const GSOL='<circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M4 20l2-2M18 6l2-2"/>';
@@ -1163,27 +1178,34 @@ function grandeRender(){if(cfg.estilo!=='grande')return;
   $('xgSol').textContent=sol.real&&sol.pv_w!=null?Math.round(sol.pv_w)+' W':'—';
   $('xgNev').textContent=$('iFr').textContent;$('xgInt').textContent=$('iIn').textContent;
   $('xgCam').textContent=wifi.cam1.status==='online'?'Conectada':wifi.cam1.status?'Sin conexión':'—'}
+$('cristal').innerHTML='<svg viewBox="0 0 150 150"><g fill="none" stroke-width="14" transform="rotate(-90 75 75)"><circle cx="75" cy="75" r="66" stroke="rgba(255,255,255,.22)"/><circle id="xaro" cx="75" cy="75" r="66" stroke="#fff" stroke-linecap="round" stroke-dasharray="0 415"/></g><text id="xaroT" x="75" y="78" text-anchor="middle" dominant-baseline="middle"></text></svg><div>Batería<b id="xaroV"></b><span id="xaroA"></span></div>';
+function cristalRender(){if(cfg.estilo!=='cristal')return;
+  const p=parseInt($('soc').textContent,10);$('xaroT').textContent=$('soc').textContent;$('xaroV').textContent=$('bV').textContent;
+  $('xaro').setAttribute('stroke-dasharray',(isNaN(p)?0:p*4.147)+' 415');$('xaro').style.visibility=p>0?'':'hidden';
+  $('xaro').setAttribute('stroke',p<20?'#FF6B6B':p<40?'#FFE27A':'#fff');
+  $('xaroA').textContent=sol.real&&sol.carga_a!=null?'Placas '+fmt(sol.carga_a,1)+' A':''}
+setInterval(cristalRender,2000);
 const wifi={cerebro:{},nevera:{},cam1:{},cam2:{}};
 function wifiMensaje(t,v){const m=t.slice(PREF.length).match(/^(cerebro|nevera|cam1|cam2)\/(red|status)$/);
   if(m){wifi[m[1]][m[2]]=v;wifiRender()}}
-function wifiRender(){$('wifiLista').innerHTML=[['cerebro','Raspberry'],['nevera','Nevera'],['cam1','Cámara 1'],['cam2','Cámara 2']].map(x=>{
+function wifiRender(){$('wifiLista').innerHTML=[['cerebro','Rpi'],['nevera','Nevera'],['cam1','Cámara 1'],['cam2','Cámara 2']].map(x=>{
   const w=wifi[x[0]],on=w.status==='online';return '<div class="wired"><span>'+x[1]+'</span><span class="pill'+(on?'':' off')+'"><i></i><span></span></span></div>'}).join('');
   $('wifiLista').querySelectorAll('.pill span').forEach((e,i)=>{const w=wifi[['cerebro','nevera','cam1','cam2'][i]];
     e.textContent=w.status==='online'?(w.red||'Conectada'):w.status?'Sin conexión':'Sin datos'})}
 wifiRender();cfgPon();setInterval(grandeRender,2000);
 const ESP_BASE=PREF+'cam1/';
-/* la Raspberry ("cerebro"): graba, avisa y da el vídeo */
+/* la Rpi ("cerebro"): graba, avisa y da el vídeo */
 const CEREBRO=PREF+'cerebro/';
 const esp={online:false,cerebro:false,vig:null,grabando:false};
 function espPill(txt,cls){const p=$('espState');p.className='pill '+cls;p.lastChild.textContent=txt}
 function espEstado(){
   if(esp.online&&esp.cerebro)espPill('Conectada','');
-  else if(esp.online)espPill('Raspberry sin conexión','warn');
+  else if(esp.online)espPill('Rpi sin conexión','warn');
   else espPill('Cámara desconectada','off')}
 function espLedRender(){
   const b=$('espLed');b.classList.toggle('on',esp.vig===true);
   $('espVig').textContent=!esp.cerebro?'—':esp.vig===false?'Vigilancia apagada':esp.grabando?'🔴 Grabando movimiento':esp.vig?'Vigilando':'—';
-  $('espLedTxt').textContent=esp.vig===null?'Esperando a la Raspberry':esp.vig?'Graba y te avisa al móvil si hay movimiento':'Apagada: ni graba ni avisa'}
+  $('espLedTxt').textContent=esp.vig===null?'Esperando a la Rpi':esp.vig?'Graba y te avisa al móvil si hay movimiento':'Apagada: ni graba ni avisa'}
 function durTxt(s){s=Math.floor(s);const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
   return d?d+' d '+h+' h':h?h+' h '+m+' min':m?m+' min':s+' s'}
 if(window.mqtt){
@@ -1219,9 +1241,9 @@ if(window.mqtt){
     else if(k==='senal'&&v){const n=+v;$('espSenal').textContent=(n>-60?'Buena':n>-75?'Regular':'Débil')+' ('+Math.round(n)+' dBm)'}
     else if(k==='encendido'&&v)$('espUp').textContent=durTxt(+v);
   });
-  /* Vigilancia: la orden va a la Raspberry, que la guarda aunque se reinicie. */
+  /* Vigilancia: la orden va a la Rpi, que la guarda aunque se reinicie. */
   $('espLed').onclick=()=>{
-    if(!esp.cerebro){toast('La Raspberry no está conectada');return}
+    if(!esp.cerebro){toast('La Rpi no está conectada');return}
     const nueva=!esp.vig;
     cli.publish(CEREBRO+'vigilancia/cambiar',nueva?'ON':'OFF');
     esp.vig=nueva;espLedRender();
