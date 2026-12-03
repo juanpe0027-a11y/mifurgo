@@ -1303,7 +1303,13 @@ $('vForm').onsubmit=e=>{e.preventDefault();const d=$('vDestino').value.trim();if
 async function viajeGps(){if(!DESDE_RASPI||!$('p-viaje').classList.contains('active')||document.hidden)return;
   try{const r=await fetch('gps.json',{cache:'no-store'});if(!r.ok)throw 0;const g=await r.json();
     if(isFinite(g.lat)&&isFinite(g.lon)){const pri=!viaje.gps;viaje.furgo={lat:+g.lat,lon:+g.lon,vel:g.vel,t:g.t*1000};viaje.gps=Date.now()-viaje.furgo.t<300e3;viajeRender();if(pri)viajeVer()}}
-  catch(e){viaje.gps=false;viajeRender()}}
+  catch(e){viaje.gps=false;viajeRender()}
+  if(!viaje.gps&&DESDE_TS)viajeAparcado()}
+/* sitio que manda el móvil al apagarse la radio: lo guarda la Rpi y solo se ve por Tailscale */
+async function viajeAparcado(){
+  try{const r=await fetch('/aparcado',{cache:'no-store'});if(!r.ok)return;const g=await r.json();
+    if(isFinite(g.lat)&&isFinite(g.lon)&&g.t>(viaje.furgo&&viaje.furgo.t||0)){viaje.furgo={lat:+g.lat,lon:+g.lon,t:g.t};
+      try{localStorage.setItem('furgoAparcada',JSON.stringify(viaje.furgo))}catch(e){}viajeRender();viajeVer()}}catch(e){}}
 setInterval(viajeGps,20000);
 function viajeAbrir(){if($('p-viaje').classList.contains('active')){viajeCargar();viajeGps();if(viaje.mapa)viaje.mapa.invalidateSize()}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-go]'))setTimeout(viajeAbrir,60)});
