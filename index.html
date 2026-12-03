@@ -258,6 +258,27 @@
   .e5 .toast,.e5 .gtip{background:#2A2358}
   @media (max-width:820px){.e5 .tabbar{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:30px;padding:9px 6px;background:rgba(42,35,88,.95)}.e5 main{padding-bottom:120px}}
 
+  /* ---------- asistente de voz ---------- */
+  #vozBtn{position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--blue);color:var(--onacc);display:grid;place-items:center;z-index:45;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+  #vozBtn.oye,#vozMic.oye{background:var(--red);color:#fff;animation:vozPulso 1.2s infinite}
+  @keyframes vozPulso{50%{opacity:.65}}
+  #voz{position:fixed;left:10px;right:10px;bottom:calc(78px + env(safe-area-inset-bottom));max-width:460px;margin-left:auto;background:var(--side);color:var(--text);border:1px solid var(--line);border-radius:var(--r);padding:16px;z-index:46;box-shadow:0 10px 34px rgba(0,0,0,.55);max-height:calc(100vh - 110px);overflow:auto}
+  #voz[hidden]{display:none}
+  #voz .head{margin-bottom:8px}#voz .head h2{font-size:18px;color:var(--title)}
+  #vozX{font-size:20px;width:40px;height:40px;margin:-8px -8px -8px 0}
+  #vozTu{color:var(--muted);font-size:14px;min-height:18px;overflow-wrap:anywhere}
+  #vozTxt{font-size:18px;line-height:1.4;margin:6px 0;white-space:pre-line;overflow-wrap:anywhere}
+  #vozSiNo[hidden]{display:none}
+  #vozForm{flex-wrap:nowrap}#vozForm .campo{min-width:0;flex:1}#vozForm .btn{flex:none;min-width:0}
+  #vozMic{width:48px;height:48px;border-radius:50%;background:var(--blue);color:var(--onacc);display:grid;place-items:center;flex:none}
+  .e10 #vozTxt{font-size:23px}.e10 #vozTu{font-size:17px}.e10 #vozBtn{width:66px;height:66px}
+  body.vozab .toast,body.vozab #vozBtn{display:none}
+  body:has(#modal.open) #vozBtn,body:has(#modal.open) #voz{display:none}
+  body:has(#instalar:not([hidden])) #vozBtn{bottom:calc(170px + env(safe-area-inset-bottom))}
+  @media (min-width:821px){#vozBtn,#voz{bottom:18px;right:18px}#voz{left:auto;width:460px}}
+  @media (max-width:820px){.e5 #vozBtn,.e5 #voz{bottom:calc(96px + env(safe-area-inset-bottom))}main{padding-bottom:150px}.e5 main{padding-bottom:170px}}
+  .ligera #vozBtn,.ligera #voz{box-shadow:none}
+
   /* ---------- MODO LIGERO (pantalla de la furgo, lenta) ---------- */
   .ligera *{animation:none!important;transition:none!important;box-shadow:none!important;text-shadow:none!important;filter:none!important}
   .ligera .dial.cold{background:#1E6FA8!important}
@@ -550,6 +571,13 @@
 <nav class="tabbar" id="tabbar"></nav>
 
 <div class="modal" id="modal"><button class="x" id="mClose" aria-label="Cerrar">✕</button><div class="cam" id="mCam"><canvas id="mCanvas" width="960" height="540"></canvas><video class="real" id="mImg" muted playsinline></video><span class="live">EN DIRECTO</span><span class="tag" id="mTag"></span><span class="ts" id="mTs"></span></div></div>
+<button id="vozBtn" aria-label="Hablar con la furgo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
+<div id="voz" role="dialog" aria-label="Asistente de voz" hidden>
+  <div class="head"><h2>Asistente</h2><button id="vozX" aria-label="Cerrar">✕</button></div>
+  <div id="vozTu"></div><div id="vozTxt" aria-live="polite"></div>
+  <div class="fila" id="vozSiNo" hidden><button class="btn" id="vozSi">Sí</button><button class="btn sec" id="vozNo">No</button></div>
+  <form class="fila" id="vozForm"><button type="button" id="vozMic" aria-label="Escuchar"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><input class="campo" id="vozIn" placeholder="Escribe la orden" aria-label="Escribe la orden" autocomplete="off" enterkeyhint="send"><button class="btn">OK</button></form>
+</div>
 <div class="toast" id="toast"></div>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"></script>
@@ -1304,6 +1332,177 @@ function espLedRender(){
   $('espLedTxt').textContent=esp.vig===null?'Esperando a la Rpi':esp.vig?'Graba y te avisa al móvil si hay movimiento':'Apagada: ni graba ni avisa'}
 function durTxt(s){s=Math.floor(s);const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
   return d?d+' d '+h+' h':h?h+' h '+m+' min':m?m+' min':s+' s'}
+/* ---------- ASISTENTE DE VOZ ----------
+   Intérprete propio, sin servicios de pago. El micrófono solo se abre al pulsar.
+   Solo contesta con datos que han llegado de verdad. */
+const voz={pend:null,rec:null,nev:{}};
+{const orig=nevMensaje;nevMensaje=function(k,v){if(v!=='')voz.nev[k]=true;orig(k,v)}}
+const VOZ_EJ='Prueba con: «¿cómo está la batería?», «¿cuánto dan las placas?», «sube la nevera un grado» o «¿todo bien?».';
+const VOZ_NUM='cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciseis diecisiete dieciocho diecinueve veinte'.split(' ');
+function vozNorm(t){
+  t=t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[−–]/g,'-').replace(/(\d)\s*[.,]\s*(\d)/g,'$1,$2').replace(/[^a-z0-9,\- ]/g,' ').replace(/,(?!\d)/g,' ');
+  t=' '+t.replace(/\s+/g,' ')+' ';
+  t=t.replace(/ (un|una) (?=grados?)/g,' 1 ').replace(/ [a-z]+(?= )/g,w=>{const i=VOZ_NUM.indexOf(w.trim());return i<0?w:' '+i});
+  t=t.replace(/ menos (?=\d)/g,' -').replace(/ - (?=\d)/g,' -').replace(/ -?(\d+)( grados?)? (bajo|por debajo de) 0(?= )/g,' -$1$2');
+  return t.replace(/\s+/g,' ')}
+const vozEs=(n,d=1)=>fmt(n,d).replace(/,0+$/,'').replace(/^-/,'menos ');
+const vozGr=(n,d=1)=>vozEs(n,d)+(Math.abs(n)===1?' grado':' grados');
+function vozNevMal(){
+  if(!nevCli||!nevCli.connected||conex.net!==true)return'Este aparato no está conectado a internet.';
+  if(!nev.esp)return'La nevera está desconectada'+horaTxt(visto.nev)+'.';
+  if(!nev.conectada)return'El ESP está conectado, pero no encuentra la nevera por Bluetooth.';
+  if(!nev.real||!voz.nev.objetivo||!voz.nev.encendida)return'Aún no han llegado los datos de la nevera.';
+  return''}
+function vozPiMal(){return conex.net!==true?'Este aparato no tiene conexión.':conex.pi===false?'La Rpi está desconectada.':conex.pi===null?'Aún no sé nada de la Rpi.':''}
+function vozBateria(){const b=S.batt;
+  if(!b.desdeNevera)return'Todavía no tengo datos de la batería.';
+  const viejo=b.epever?conex.net!==true:!(nev.esp&&conex.net===true);
+  return(viejo?'Sin conexión ahora; el último dato es: ':'')+'Batería a '+vozEs(b.v)+' voltios, alrededor del '+Math.round(socFromV(b.v))+' %. El porcentaje es aproximado, calculado por el voltaje.'}
+function vozPlacas(){
+  const mal=vozPiMal();if(mal)return mal+' No tengo datos actuales de las placas.';
+  if(sol.conectado===0)return'El regulador solar no está conectado ahora.';
+  if(sol.pv_w==null||isNaN(sol.pv_w))return'Todavía no tengo datos de las placas.';
+  let r='Las placas dan '+Math.round(sol.pv_w)+' vatios';
+  if(sol.kwh_hoy!=null)r+=' y hoy llevan '+fmt(sol.kwh_hoy,2)+' kilovatios hora';
+  return r+'.'+(sol.estado!=null&&ESTADOS[sol.estado]?' Estado: '+ESTADOS[sol.estado].toLowerCase()+'.':'')}
+function vozInterior(){
+  if(S.inside==null)return'No tengo la temperatura interior.';
+  const mal=vozPiMal()||(sol.conectado===0?'El regulador solar no está conectado.':'');
+  return(mal?mal+' El último dato es: ':'')+'Dentro hay '+vozGr(S.inside)+', medidos en el regulador solar.'}
+function vozNevera(){
+  const mal=vozNevMal(),f=S.fridge;
+  if(!voz.nev.temperatura||!voz.nev.objetivo||!voz.nev.encendida)return mal||'Aún no han llegado los datos de la nevera.';
+  const r=!f.on?'La nevera está apagada.':'La nevera está a '+vozGr(f.temp)+', con objetivo de '+vozGr(f.target)+(voz.nev.modo?', en modo '+(f.mode==='ECO'?'ahorro':'máximo'):'')+(nev.comp!=null?' y el compresor '+(nev.comp?'en marcha':'parado'):'')+'.';
+  return mal?mal+' Último dato: '+r:r}
+function vozCamaras(){
+  if(conex.net!==true)return'Este aparato no tiene conexión: no sé cómo están las cámaras.';
+  const e=id=>{const s=wifi[id].status;return s==='online'?'conectada':s?'sin conexión':'sin datos'};
+  return'Cámara 1 '+e('cam1')+' y cámara 2 '+e('cam2')+'. '+(esp.cerebro&&esp.vig!=null?'La vigilancia está '+(esp.vig?'encendida':'apagada')+(esp.grabando?' y está grabando movimiento':'')+'.':'No sé si la vigilancia está puesta.')}
+function vozRpi(){return vozPiMal()||'La Rpi está conectada.'}
+function vozHoy(){
+  const k=new Date().toLocaleDateString('sv-SE'),d=regTodosDias().find(x=>x.k===k);
+  if(!d||d.mas==null&&d.menos==null)return'Todavía no hay datos de cargado y gastado de hoy.';
+  const p=[];if(d.mas!=null)p.push((d.sol==null?'cargado unos ':'cargado ')+Math.round(d.mas)+' amperios hora');
+  if(d.menos!=null)p.push('gastado unos '+Math.round(d.menos)+' amperios hora, que es aproximado');
+  return(vozPiMal()?'Sin datos nuevos de la Rpi. ':'')+'Hoy: '+p.join(' y ')+'.'}
+function vozResumen(){const a=alerts().map(x=>x.replace(/^\S+\s/,''));
+  if(a.length)return'Hay '+a.length+(a.length>1?' avisos: ':' aviso: ')+a.join('. ')+'.';
+  return vozNevMal()||vozPiMal()||'Sin avisos. '+vozBateria()}
+function vozPide(txt,fn){voz.pend={fn,t:Date.now()};return txt}
+function vozObjetivo(n){
+  if(!Number.isInteger(n))return'La nevera solo admite grados enteros.';
+  if(n<-20||n>20)return'No puedo: la nevera va de menos 20 a 20 grados.';
+  if(!S.fridge.on)return'La nevera está apagada. Enciéndela primero.';
+  if(n===S.fridge.target)return'La nevera ya tiene puesto '+vozGr(n)+'.';
+  if(!nevOrden('objetivo',n,'Objetivo: '+n+' °C'))return'No he podido mandar la orden.';
+  S.fridge.target=n;renderFridge();return'Orden enviada: nevera a '+vozGr(n)+'.'}
+function vozPoder(on){
+  if(S.fridge.on===on)return'La nevera ya está '+(on?'encendida.':'apagada.');
+  return vozPide('¿Seguro que quieres '+(on?'encender':'apagar')+' la nevera?',()=>{
+    const mal=vozNevMal();if(mal)return mal+' No he mandado nada.';
+    if(!nevOrden('encendida',on?'ON':'OFF','Nevera '+(on?'encendiéndose':'apagándose')))return'No he podido mandar la orden.';
+    S.fridge.on=on;renderFridge();return'Orden enviada: '+(on?'encender':'apagar')+' la nevera.'})}
+function vozCalef(enc,apa,orden){
+  const real=typeof calReal==='function'&&calReal();
+  if(!real)return'La calefacción todavía no está conectada.';
+  if(enc||apa)return vozPide('¿Seguro que quieres '+(enc?'encender':'apagar')+' la calefacción?',()=>{
+    if(!nevCli||!nevCli.connected||!calReal())return'La calefacción no está conectada. No he mandado nada.';
+    nevCli.publish(PREF+'calefaccion/cambiar/encendida',enc?'ON':'OFF');return'Orden enviada: '+(enc?'encender':'apagar')+' la calefacción.'});
+  if(orden)return'Desde aquí solo puedo encender o apagar la calefacción. La temperatura se cambia en el mando.';
+  return'La calefacción está '+(cal.d.encendida?'encendida.':'apagada.')}
+/* devuelve la respuesta; las órdenes se mandan con las mismas funciones que los botones */
+function vozInterpreta(frase){
+  const t=vozNorm(frase),hay=r=>new RegExp(' (?:'+r+') ').test(t);
+  const p=voz.pend;voz.pend=null;
+  const si=/^ (si|si si|vale|claro|confirmo|confirma|confirmar|adelante|hazlo|de acuerdo|si por favor|si claro) $/.test(t),no=/^ (no|no no|cancela|cancelar|dejalo|mejor no|no gracias) $/.test(t);
+  if(si||no){
+    if(!p)return si?'No hay nada que confirmar.':'Vale.';
+    if(no)return'Vale, no hago nada.';
+    if(Date.now()-p.t>30000)return'Ha pasado demasiado tiempo. Repite la orden.';
+    return p.fn()}
+  if(!t.trim())return'No te he entendido. '+VOZ_EJ;
+  if(hay('ayuda|que puedo decir|que sabes hacer|que puedes hacer'))return'Puedo decirte batería, placas, temperatura, nevera, cámaras, Rpi y lo cargado y gastado hoy. También cambiar la nevera. '+VOZ_EJ;
+  const dNev=hay('nevera|frigo|frigorifico|congelador'),dCal=hay('calefaccion|calefactor|estufa|calentador'),dLuz=hay('luz|luces|lampara|bombilla'),dAgua=hay('agua|aguas|deposito|depositos|bomba|grises|ducha');
+  const dCam=hay('camara|camaras|vigilancia|alarma'),dPla=hay('placa|placas|solar|solares|panel|paneles|sol'),dBat=hay('bateria|baterias|voltaje|voltios|carga'),dRpi=hay('rpi|raspberry|raspi|r p i|rasberry');
+  const enc=hay('enciende|encender|enciendeme|enciendela|encenderla|encienda|prende|prender|activa|activar'),apa=hay('apaga|apagar|apagame|apagala|apagarla|apague|desactiva|desactivar|desconecta|desconectar');
+  const sube=hay('sube|subir|subela|subele|subirla|aumenta|aumentar|suba|calienta'),baja=hay('baja|bajar|bajala|bajale|bajarla|reduce|reducir|baje|enfria|enfriar'),pon=hay('pon|poner|ponla|ponle|ponme|ponerla|fija|fijar|ajusta|ajustar|cambia|cambiar|quiero');
+  const frio=hay('grados? menos|mas fria|mas frio|menos caliente|menos calor'),calor=hay('grados? mas(?! fri[ao])|menos fria|menos frio|mas caliente|mas calor');
+  const pregunta=/^ (que|cual|cuanto|cuanta|cuantos|como|cuando|por que|donde|esta|hay|a cuanto|a cuantos|a que|sabes|se ha|se apago) /.test(t)||/ (cuanto|cuantos) /.test(t);
+  const modoCorto=hay('modo (ahorro|eco|maximo|max)')||/^ (la )?nevera (a|al|en) /.test(t);
+  const orden=!pregunta&&(enc||apa||sube||baja||pon||frio||calor||modoCorto);
+  if(/^ no /.test(t)||orden&&hay('no|nunca|tampoco'))return'Vale, no hago nada.';
+  if([dNev,dCal,dLuz,dAgua,dCam].filter(Boolean).length>1)return'Dime una sola cosa cada vez.';
+  if(dLuz)return'Las luces todavía no están conectadas. Los botones de la app son de muestra.';
+  if(dAgua)return'El agua todavía no está conectada. Los datos y botones de la app son de muestra.';
+  if(dCal)return vozCalef(orden&&enc&&!apa,orden&&apa&&!enc,orden);
+  if(dNev||!dCam&&!dPla&&!dBat&&!dRpi&&orden&&hay('modo')){
+    if(!orden)return vozNevera();
+    const mal=vozNevMal();if(mal)return mal+' No he mandado nada.';
+    const nums=(t.match(/ -?\d+(?:,\d+)?(?= )/g)||[]).map(x=>+x.trim().replace(',','.'));
+    const s=sube||calor,b=baja||frio,eco=hay('ahorro|eco|economico'),max=hay('maximo|max|maxima|tope');
+    if([enc,apa,eco,max].filter(Boolean).length>1&&!(enc&&!apa&&eco!==max)||(apa||eco||max)&&(nums.length||s||b)||enc&&(nums.length||s||b))return'No lo tengo claro. Dime una sola orden, por ejemplo: «pon la nevera a 4 grados» o «pon la nevera en modo ahorro».';
+    if(apa)return vozPoder(false);
+    if(eco||max){const m=eco?'ECO':'MAX',n=eco?'ahorro':'máximo';
+      if(!S.fridge.on)return'La nevera está apagada. Enciéndela primero.';
+      if(voz.nev.modo&&S.fridge.mode===m)return'La nevera ya está en modo '+n+'.';
+      if(!nevOrden('modo',m,'Modo '+n))return'No he podido mandar la orden.';
+      S.fridge.mode=m;renderFridge();return'Orden enviada: nevera en modo '+n+'.'}
+    if(enc)return vozPoder(true);
+    if(nums.length>1||s&&b||hay('medio|media|coma|punto'))return'No me ha quedado claro cuántos grados. Dime solo un número entero.';
+    const n=nums[0];
+    if(s||b){
+      if(n!=null&&/ (a|hasta|en) (los )?-?\d/.test(t)){
+        if(sube&&n<S.fridge.target||baja&&n>S.fridge.target)return'Ahora está puesta a '+vozGr(S.fridge.target)+'. Si quieres cambiarla, di «pon la nevera a '+vozGr(n)+'».';
+        return vozObjetivo(n)}
+      if(n!=null&&(n<=0||!Number.isInteger(n)))return'Dime cuántos grados enteros la subo o la bajo.';
+      const q=n==null?1:n;return vozObjetivo(S.fridge.target+(s?q:-q))}
+    if(n!=null)return vozObjetivo(n);
+    return'No me ha quedado claro. Di, por ejemplo: «pon la nevera a 4 grados».'}
+  if(orden){
+    if(dCam)return'Por voz no cambio las cámaras ni la vigilancia. Hazlo en la app.';
+    return'¿Qué quieres cambiar? Por ahora solo puedo mandar a la nevera. Di, por ejemplo: «baja la nevera un grado».'}
+  if(hay('fuera|exterior|calle'))return'La temperatura exterior todavía no está conectada.';
+  if(hay('hoy')&&hay('cargado|gastado|gasto|consumido|consumo|cargada|gastada')||hay('gastado|consumido'))return vozHoy();
+  if(dPla)return vozPlacas();
+  if(hay('consumo|consume|gasta|autonomia|cuanto dura|cuanto queda|amperios'))return'El consumo de ahora y la autonomía no se miden todavía. '+vozHoy();
+  if(dCam)return vozCamaras();
+  if(dRpi)return vozRpi();
+  if(dBat)return vozBateria();
+  if(hay('produce|producido|producen|vatios|kilovatios|kwh'))return vozPlacas();
+  if(hay('dentro|interior|temperatura|temperaturas|grados|calor|frio'))return vozInterior()+(hay('temperatura|temperaturas')&&!hay('dentro|interior')?' '+vozNevera():'');
+  if(hay('todo bien|avisos|aviso|alertas|alerta|resumen|como esta la furgo|que tal|problema|problemas|todo en orden|como esta todo|estado'))return vozResumen();
+  return'No te he entendido. '+VOZ_EJ}
+function vozDice(txt){$('vozTxt').textContent=txt;$('vozSiNo').hidden=!voz.pend;
+  try{if(!window.speechSynthesis)return;speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(txt.replace(/[«»]/g,'').replace(/Rpi/g,'Raspberry').replace(/ V(?= |$|\.)/g,' voltios'));u.lang='es-ES';
+    const vs=speechSynthesis.getVoices();u.voice=vs.find(v=>/^es[-_]ES/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang))||null;
+    voz.u=u;speechSynthesis.speak(u)}catch(e){}}
+function vozHaz(frase){$('vozTu').textContent='Tú: '+frase;
+  let r;try{r=vozInterpreta(frase)}catch(e){console.error(e);voz.pend=null;r='Ha fallado algo y no sé contestar a eso.'}
+  vozDice(r)}
+function vozOyendo(s){$('vozBtn').classList.toggle('oye',s);$('vozMic').classList.toggle('oye',s)}
+function vozPara(){const r=voz.rec;voz.rec=null;vozOyendo(false);if(r)try{r.abort()}catch(e){}}
+function vozEscucha(){
+  if(voz.rec){vozPara();$('vozTxt').textContent='Micrófono cerrado.';return}
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!window.isSecureContext||!R){vozDice(!window.isSecureContext?'Para usar el micrófono abre la app por https. Aquí puedes escribir la orden.':'Este navegador no reconoce la voz: usa Chrome. Aquí puedes escribir la orden.');return}
+  try{speechSynthesis.cancel()}catch(e){}
+  const rec=new R();voz.rec=rec;rec.lang='es-ES';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=1;
+  let fin='',err='';$('vozTu').textContent='';$('vozTxt').textContent='Te escucho…';$('vozSiNo').hidden=!voz.pend;
+  rec.onresult=e=>{if(voz.rec!==rec)return;const u=e.results[e.results.length-1],m=u[0].transcript;$('vozTu').textContent='Tú: '+m;if(u.isFinal)fin=m};
+  rec.onerror=e=>{err=e.error};
+  rec.onend=()=>{if(voz.rec!==rec)return;voz.rec=null;vozOyendo(false);
+    if(fin){vozHaz(fin);return}
+    vozDice({'not-allowed':'No tengo permiso para usar el micrófono. Dale permiso en Chrome o escribe la orden.','service-not-allowed':'El reconocimiento de voz está bloqueado en este aparato. Puedes escribir la orden.','network':'Sin internet no puedo entender la voz. Puedes escribir la orden.','audio-capture':'No encuentro el micrófono. Puedes escribir la orden.','language-not-supported':'Este navegador no reconoce el castellano. Puedes escribir la orden.'}[err]||'No te he oído. Pulsa el micrófono y vuelve a intentarlo.')};
+  try{rec.start();vozOyendo(true)}catch(e){vozPara();vozDice('No he podido abrir el micrófono. Puedes escribir la orden.')}}
+function vozCierra(){vozPara();voz.pend=null;try{speechSynthesis.cancel()}catch(e){}$('voz').hidden=true;document.body.classList.remove('vozab')}
+$('vozBtn').onclick=()=>{$('voz').hidden=false;document.body.classList.add('vozab');$('vozTu').textContent='';vozEscucha()};
+$('vozMic').onclick=vozEscucha;$('vozX').onclick=vozCierra;
+$('vozForm').onsubmit=e=>{e.preventDefault();const v=$('vozIn').value.trim();if(!v)return;$('vozIn').value='';vozPara();vozHaz(v)};
+$('vozSi').onclick=()=>{vozPara();vozHaz('sí')};$('vozNo').onclick=()=>{vozPara();vozHaz('no')};
+['touchstart','touchend'].forEach(n=>$('voz').addEventListener(n,e=>e.stopPropagation(),{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){vozPara();try{speechSynthesis.cancel()}catch(e){}}});
+try{speechSynthesis.getVoices()}catch(e){}
 if(window.mqtt){
   const cli=mqtt.connect('wss://broker.hivemq.com:8884/mqtt',{clientId:'furgo-app-'+Math.random().toString(16).slice(2,10),reconnectPeriod:4000,connectTimeout:10000});
   nevCli=cli;
