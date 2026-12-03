@@ -202,7 +202,7 @@
   }
 
 .tabbar button{min-width:0}
-  @media (max-width:820px){.tabbar{grid-template-columns:repeat(7,1fr)}.tabbar button{font-size:9px}}
+  @media (max-width:820px){.tabbar{grid-template-columns:repeat(8,1fr)}.tabbar button{font-size:9px}}
   /* ---------- configuración ---------- */
   .opc{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .opc button{background:var(--card2);border:3px solid transparent;border-radius:16px;padding:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -233,6 +233,18 @@
   @media (max-width:820px){.e10 .seg button{padding:9px 8px}.e10 .ptitle{flex-wrap:wrap}.e10 .cx{padding:6px 9px;font-size:14px}}
 
   /* ---------- estilo «Cristal» ---------- */
+  .campo{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--text);font:inherit;padding:12px 14px}
+  .campo::placeholder{color:var(--muted)}
+  .btn{background:var(--blue);color:var(--onacc);border-radius:12px;padding:12px 16px;font-weight:700}
+  .btn.sec{background:var(--card2);color:var(--text)}
+  .btn:disabled{opacity:.45}
+  .fila{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.fila .btn{flex:1;min-width:130px}.fila .campo{flex:2;min-width:150px;width:auto}
+  .ptitle h1{min-width:0}#nombreApp{overflow:hidden;text-overflow:ellipsis}
+  .opc img.foto{border-radius:50%;object-fit:cover}
+  .ptitle h1 .logo.foto,.side .logo.foto{border-radius:50%;object-fit:cover}
+  #mapa{height:min(56vh,460px);border-radius:16px;background:var(--card2);z-index:0;overflow:hidden;display:grid;place-items:center;text-align:center}
+  #mapa.leaflet-container{display:block;text-align:left;color:#222;font:inherit}
+  .mk{width:34px;height:34px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;color:#fff;font:800 15px sans-serif;box-shadow:0 2px 8px #0008}
   #cristal{display:none}
   .e5{--bg:#3A3170;--side:#2A2358;--card:rgba(255,255,255,.17);--card2:rgba(255,255,255,.16);--line:rgba(255,255,255,.34);--text:#fff;--muted:#E6E1FA;--blue:#fff;--blue2:#fff;--onacc:#352C6B;--title:#fff;--track:rgba(255,255,255,.2);--sw-off:rgba(255,255,255,.28);--amber:#FFE27A;--orange:#FFC2A3;--r:26px;background:#3A3170}
   .e5::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 20% 8%,#C9694C,transparent 55%),radial-gradient(circle at 92% 45%,#6A4BD0,transparent 60%),radial-gradient(circle at 18% 96%,#13819D,transparent 60%),#3A3170}
@@ -266,7 +278,7 @@
     </div>
     <!-- ============ 1. BATERÍA · NIVELES · TEMPERATURA ============ -->
     <section class="page" id="p-inicio">
-      <div class="ptitle"><h1><img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4NCjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSIjMEEyNTQwIi8+DQo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLDIwKSI+DQo8cG9seWdvbiBmaWxsPSIjRkZEMjFGIiBwb2ludHM9IjcyLDI1MCAxMjAsMjEyIDE5NiwxMDAgNDM2LDEwMCA0NTIsMTE2IDQ1MiwzNTIgNjYsMzUyIDY0LDMwMCIvPg0KPHBvbHlnb24gZmlsbD0iIzE2MzI0RiIgcG9pbnRzPSIxODQsMTMwIDI1MiwxMzAgMjUyLDIxMCAxNDQsMjEwIi8+DQo8cG9seWdvbiBmaWxsPSIjRDlBODAwIiBwb2ludHM9IjI2OCwxNTAgNDQwLDE1MCA0NDAsMTU1IDI2OCwxNTUiLz4NCjxwb2x5Z29uIGZpbGw9IiNEOUE4MDAiIHBvaW50cz0iMzUyLDE1NSAzNTYsMTU1IDM1NiwzMTggMzUyLDMxOCIvPg0KPHBvbHlnb24gZmlsbD0iI0Q5QTgwMCIgcG9pbnRzPSIyNTgsMTM4IDI2MiwxMzggMjYyLDM0MCAyNTgsMzQwIi8+DQo8cG9seWdvbiBmaWxsPSIjRDlBODAwIiBwb2ludHM9IjQwNCwyMTAgNDQwLDIxMCA0NDAsMjE2IDQwNCwyMTYiLz4NCjxwb2x5Z29uIGZpbGw9IiMyMjI2MkMiIHBvaW50cz0iNjAsMzE4IDQ1NiwzMTggNDU2LDM2MiA2MCwzNjIiLz4NCjxwb2x5Z29uIGZpbGw9IiNDOUNFRDYiIHBvaW50cz0iNzAsMjU4IDEwNCwyNDQgMTA2LDI2NiA3MiwyNzYiLz4NCjxwb2x5Z29uIGZpbGw9IiMyMjI2MkMiIHBvaW50cz0iMTgwLDE4NiAxOTYsMTg2IDE5NiwyMjIgMTgwLDIyMiIvPg0KPGNpcmNsZSBmaWxsPSIjMEEyNTQwIiBjeD0iMTUwIiBjeT0iMzYwIiByPSI1MiIvPg0KPGNpcmNsZSBmaWxsPSIjMEEyNTQwIiBjeD0iMzc2IiBjeT0iMzYwIiByPSI1MiIvPg0KPGNpcmNsZSBmaWxsPSIjMjIyNjJDIiBjeD0iMTUwIiBjeT0iMzYwIiByPSI0MiIvPg0KPGNpcmNsZSBmaWxsPSIjMjIyNjJDIiBjeD0iMzc2IiBjeT0iMzYwIiByPSI0MiIvPg0KPGNpcmNsZSBmaWxsPSIjQzlDRUQ2IiBjeD0iMTUwIiBjeT0iMzYwIiByPSIxOSIvPg0KPGNpcmNsZSBmaWxsPSIjQzlDRUQ2IiBjeD0iMzc2IiBjeT0iMzYwIiByPSIxOSIvPg0KPC9nPjwvc3ZnPg==" alt="">Mi Furgo</h1>
+      <div class="ptitle"><h1><img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4NCjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSIjMEEyNTQwIi8+DQo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLDIwKSI+DQo8cG9seWdvbiBmaWxsPSIjRkZEMjFGIiBwb2ludHM9IjcyLDI1MCAxMjAsMjEyIDE5NiwxMDAgNDM2LDEwMCA0NTIsMTE2IDQ1MiwzNTIgNjYsMzUyIDY0LDMwMCIvPg0KPHBvbHlnb24gZmlsbD0iIzE2MzI0RiIgcG9pbnRzPSIxODQsMTMwIDI1MiwxMzAgMjUyLDIxMCAxNDQsMjEwIi8+DQo8cG9seWdvbiBmaWxsPSIjRDlBODAwIiBwb2ludHM9IjI2OCwxNTAgNDQwLDE1MCA0NDAsMTU1IDI2OCwxNTUiLz4NCjxwb2x5Z29uIGZpbGw9IiNEOUE4MDAiIHBvaW50cz0iMzUyLDE1NSAzNTYsMTU1IDM1NiwzMTggMzUyLDMxOCIvPg0KPHBvbHlnb24gZmlsbD0iI0Q5QTgwMCIgcG9pbnRzPSIyNTgsMTM4IDI2MiwxMzggMjYyLDM0MCAyNTgsMzQwIi8+DQo8cG9seWdvbiBmaWxsPSIjRDlBODAwIiBwb2ludHM9IjQwNCwyMTAgNDQwLDIxMCA0NDAsMjE2IDQwNCwyMTYiLz4NCjxwb2x5Z29uIGZpbGw9IiMyMjI2MkMiIHBvaW50cz0iNjAsMzE4IDQ1NiwzMTggNDU2LDM2MiA2MCwzNjIiLz4NCjxwb2x5Z29uIGZpbGw9IiNDOUNFRDYiIHBvaW50cz0iNzAsMjU4IDEwNCwyNDQgMTA2LDI2NiA3MiwyNzYiLz4NCjxwb2x5Z29uIGZpbGw9IiMyMjI2MkMiIHBvaW50cz0iMTgwLDE4NiAxOTYsMTg2IDE5NiwyMjIgMTgwLDIyMiIvPg0KPGNpcmNsZSBmaWxsPSIjMEEyNTQwIiBjeD0iMTUwIiBjeT0iMzYwIiByPSI1MiIvPg0KPGNpcmNsZSBmaWxsPSIjMEEyNTQwIiBjeD0iMzc2IiBjeT0iMzYwIiByPSI1MiIvPg0KPGNpcmNsZSBmaWxsPSIjMjIyNjJDIiBjeD0iMTUwIiBjeT0iMzYwIiByPSI0MiIvPg0KPGNpcmNsZSBmaWxsPSIjMjIyNjJDIiBjeD0iMzc2IiBjeT0iMzYwIiByPSI0MiIvPg0KPGNpcmNsZSBmaWxsPSIjQzlDRUQ2IiBjeD0iMTUwIiBjeT0iMzYwIiByPSIxOSIvPg0KPGNpcmNsZSBmaWxsPSIjQzlDRUQ2IiBjeD0iMzc2IiBjeT0iMzYwIiByPSIxOSIvPg0KPC9nPjwvc3ZnPg==" alt=""><span id="nombreApp">Mi Furgo</span></h1>
         <div class="pills"><button class="btnpc" id="btnInstalar" style="background:var(--blue);color:var(--onacc);border-color:transparent">📲<span> Instalar</span></button><button class="btnpc" id="btnPantalla" aria-label="Pantalla completa">⛶<span> Pantalla completa</span></button></div>
       </div>
       <div id="grande"></div><div id="cristal"></div>
@@ -364,7 +376,7 @@
               <table class="regtabla" id="regTablaMes"><thead><tr><th>Mes</th><th>Días</th><th>Cargado</th><th>Gastado</th><th>Solar</th></tr></thead><tbody></tbody></table>
             </div>
           </div>
-          <p class="sub" style="margin-top:10px">Todo medido por el regulador solar. Cargado es lo que dan las placas. Gastado sale con «—» porque el consumo no pasa por el regulador: hace falta un medidor de corriente.</p>
+          <p class="sub" style="margin-top:10px">Cargado: lo que dan las placas, medido por el regulador. Gastado: aproximado, contando la nevera (60 W con el compresor en marcha), la Rpi y el ESP. No cuenta luces, bomba ni lo demás. Antes del 1 de diciembre el voltaje es el de la nevera, en medias por hora.</p>
         </div>
         <div class="gtip" id="regTip"></div>
       </div>
@@ -504,6 +516,21 @@
       <div class="lgrid" id="lgrid"></div>
     </section>
 
+    <!-- ============ VIAJE ============ -->
+    <section class="page" id="p-viaje">
+      <div class="ptitle"><h1>Viaje</h1><span class="pill off" id="gpsPill"><i></i><span>GPS sin poner</span></span></div>
+      <div class="grid g2">
+        <div class="card" style="padding:12px"><div id="mapa">Cargando mapa…</div>
+          <div class="fila"><button class="btn sec" id="vYo">Dónde estoy</button><button class="btn sec" id="vFurgo">Ver la furgo</button></div></div>
+        <div class="card"><h2>La furgo</h2>
+          <div class="kv"><span>Posición</span><b id="vPos">—</b><span>Guardada</span><b id="vHora">—</b><span>Velocidad</span><b id="vVel">—</b><span>Está a</span><b id="vDist">—</b></div>
+          <div class="fila"><button class="btn" id="vGuardar">He aparcado aquí</button><button class="btn sec" id="vIr">Llévame a la furgo</button></div>
+          <p class="sub" style="margin-top:12px">Hasta que pongas el GPS, la posición es la que guardes con «He aparcado aquí» usando este móvil.</p></div>
+        <div class="card"><h2>Ir a un sitio</h2>
+          <form class="fila" id="vForm" style="margin-top:0"><input class="campo" id="vDestino" placeholder="¿A dónde vas?" aria-label="Destino" enterkeyhint="go"><button class="btn">Abrir Google Maps</button></form></div>
+      </div>
+    </section>
+
     <!-- ============ 7. CONFIGURACIÓN ============ -->
     <section class="page" id="p-config">
       <div class="ptitle"><h1>Configuración</h1></div>
@@ -511,7 +538,9 @@
         <div class="card"><h2>Wifi</h2><div id="wifiLista"></div>
           <p class="sub" style="margin-top:12px">Todo se conecta solo a DUCATO (furgo) o a la de casa. Aquí solo se ve: las claves no se cambian desde la app.</p></div>
         <div class="card"><h2>Estilo</h2><div class="opc" id="opEstilo"></div></div>
+        <div class="card"><h2>Nombre</h2><form class="fila" id="cNomForm" style="margin-top:0"><input class="campo" id="cNom" maxlength="20" placeholder="Mi Furgo" aria-label="Nombre de la app"><button class="btn">Guardar</button></form></div>
         <div class="card"><h2>Logo</h2><div class="opc" id="opLogo"></div>
+          <input type="file" id="cFoto" accept="image/*" hidden><div class="fila"><button class="btn sec" id="cSubir">Subir una foto</button></div>
           <p class="sub" style="margin-top:12px">Se guarda en este móvil. El icono de la pantalla de inicio no cambia.</p></div>
       </div>
     </section>
@@ -597,9 +626,10 @@ const ic={
   agua:'<path d="M12 2.5S5 10 5 14.5a7 7 0 0014 0C19 10 12 2.5 12 2.5z"/>',
   camaras:'<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/>',
   luces:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0012 3z"/>',
+  viaje:'<path d="M12 22s7-7 7-12.5A7 7 0 005 9.5C5 15 12 22 12 22z"/><circle cx="12" cy="9.5" r="2.5"/>',
   config:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>'
 };
-const pages=[['inicio','Batería'],['calefaccion','Calefacción'],['nevera','Nevera'],['agua','Agua'],['camaras','Cámaras'],['luces','Luces'],['config','Config.']];
+const pages=[['inicio','Batería'],['calefaccion','Calef.'],['nevera','Nevera'],['agua','Agua'],['camaras','Cámaras'],['luces','Luces'],['viaje','Viaje'],['config','Config.']];
 function navBtn(cls,[id,label],size){return `<button class="${cls}" data-go="${id}"><svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${ic[id]}</svg>${label}${id==='inicio'?'<span class="dot"></span>':''}</button>`}
 $('side').insertAdjacentHTML('beforeend',pages.map(p=>navBtn('navbtn',p,28)).join(''));
 $('tabbar').innerHTML=pages.map(p=>navBtn('',p,22)).join('');
@@ -616,7 +646,7 @@ go(start);
 
 /* deslizar el dedo para cambiar de página */
 let tx=null,ty=null;
-document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchstart',e=>{if(e.target.closest('#mapa')){tx=null;return}tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 document.addEventListener('touchend',e=>{if(tx===null||$('modal').classList.contains('open'))return;
   const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;
   if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){
@@ -1027,7 +1057,7 @@ let regHover=null;
 /* todos los días: los de la base de datos y, encima, los calculados con las horas que hay */
 function regTodosDias(){const m=new Map();regDiasPi.forEach(d=>m.set(d.k,d));
   return[...m.values()].sort((a,b)=>a.k<b.k?-1:1)}
-function ah(s,x){return x==null?'—':s+Math.round(x)+' Ah'}
+function ah(s,x){return x==null?'—':s+(x<10?fmt(x,1):Math.round(x))+' Ah'}
 function regVista(){const h1=reg.length?reg[reg.length-1].h:0;return reg.filter(p=>p.h>h1-regVer*24)}
 function regRender(){
   const dias=regTodosDias(),hay=reg.length>0||dias.length>0;
@@ -1038,7 +1068,7 @@ function regRender(){
   const lista=dias.slice().reverse();
   $('regTabla').tBodies[0].innerHTML=lista.slice(0,regFilas).map(d=>{
     const f=new Date(d.k+'T12:00'),n=d.k===hoy?'Hoy':f.toLocaleDateString('es-ES',lista.length>7?{weekday:'short',day:'numeric',month:'short'}:{weekday:'short',day:'numeric'});
-    return '<tr><td>'+n+'</td><td>'+fmt(d.min,1)+' V</td><td>'+fmt(d.max,1)+' V</td><td class="mas">'+ah('+',d.mas)+'</td><td class="menos">'+ah('−',d.menos)+'</td></tr>'}).join('');
+    return '<tr><td>'+n+'</td><td>'+fmt(d.min,1)+' V</td><td>'+fmt(d.max,1)+' V</td><td class="mas">'+ah('+',d.mas)+'</td><td class="menos">'+ah('≈ −',d.menos)+'</td></tr>'}).join('');
   $('regMas').hidden=lista.length<=regFilas;
   // resumen por meses (cuando hay más de un mes)
   const meses=new Map();dias.forEach(d=>{const k=d.k.slice(0,7);if(!meses.has(k))meses.set(k,{k,n:0,mas:null,menos:null,sol:0,haySol:false});
@@ -1046,7 +1076,7 @@ function regRender(){
   $('regMeses').hidden=meses.size<2;
   $('regTablaMes').tBodies[0].innerHTML=[...meses.values()].reverse().map(o=>{
     const n=new Date(o.k+'-15T12:00').toLocaleDateString('es-ES',{month:'long',year:'numeric'});
-    return '<tr><td>'+n+'</td><td>'+o.n+'</td><td class="mas">'+ah('+',o.mas)+'</td><td class="menos">'+ah('−',o.menos)+'</td><td>'+(o.haySol?fmt(o.sol/1000,1)+' kWh':'—')+'</td></tr>'}).join('');
+    return '<tr><td>'+n+'</td><td>'+o.n+'</td><td class="mas">'+ah('+',o.mas)+'</td><td class="menos">'+ah('≈ −',o.menos)+'</td><td>'+(o.haySol?fmt(o.sol/1000,1)+' kWh':'—')+'</td></tr>'}).join('');
   regDibujar()}
 document.querySelectorAll('#regSeg button').forEach(b=>b.onclick=()=>{regVer=+b.dataset.d;
   document.querySelectorAll('#regSeg button').forEach(x=>x.classList.toggle('sel',x===b));regHover=null;regDibujar()});
@@ -1159,21 +1189,35 @@ renderLights();tick();setInterval(tick,LIGERA?4000:1500);if(!LIGERA)requestAnima
    desde cualquier sitio (casa, 4G...).
    ====================================================== */
 /* ---------- CONFIGURACIÓN: wifi, estilo y logo ---------- */
-const cfg={estilo:'normal',logo:'furgo'};
+const cfg={estilo:'normal',logo:'furgo',nombre:'',foto:''};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('furgoConfig')||'{}'))}catch(e){}
 const LOGO_FURGO=document.querySelector('.ptitle .logo').src,LOGO_WC='logo-windcamper.png';
 function opciones(id,campo,lista){$(id).innerHTML=lista.map(o=>'<button data-o="'+o[0]+'">'+o[2]+o[1]+'</button>').join('');
   $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{cfg[campo]=b.dataset.o;try{localStorage.setItem('furgoConfig',JSON.stringify(cfg))}catch(e){}cfgPon()})}
 function cfgPon(){
   document.body.classList.toggle('e10',cfg.estilo==='grande');document.body.classList.toggle('e5',cfg.estilo==='cristal');
-  document.querySelectorAll('img.logo').forEach(i=>{i.src=cfg.logo==='wc'?LOGO_WC:LOGO_FURGO;i.classList.toggle('wc',cfg.logo==='wc')});
+  document.querySelectorAll('img.logo').forEach(i=>{i.src=cfg.logo==='wc'?LOGO_WC:cfg.logo==='foto'&&cfg.foto?cfg.foto:LOGO_FURGO;i.classList.toggle('wc',cfg.logo!=='furgo');i.classList.toggle('foto',cfg.logo==='foto')});
+  $('nombreApp').textContent=cfg.nombre||'Mi Furgo';
   document.querySelectorAll('#opEstilo button').forEach(b=>b.classList.toggle('sel',b.dataset.o===cfg.estilo));
   document.querySelectorAll('#opLogo button').forEach(b=>b.classList.toggle('sel',b.dataset.o===cfg.logo));
   grandeRender();cristalRender();window.dispatchEvent(new Event('resize'))}
 opciones('opEstilo','estilo',[['normal','El de siempre','<span class="mues" style="background:#0A2540"><i style="background:#123459"></i><i style="background:#FF8A5B;width:60%"></i><i style="background:#123459"></i></span>'],
   ['grande','Letra grande','<span class="mues" style="background:#12233D;grid-template-rows:2fr 1fr"><i style="background:#2E9E5B;color:#fff;font:800 26px sans-serif;padding:4px 8px">94%</i><i style="background:#FFD166"></i></span>'],
   ['cristal','Cristal','<span class="mues" style="background:linear-gradient(140deg,#C9694C,#6A4BD0 55%,#13819D)"><i style="background:rgba(255,255,255,.35)"></i><i style="background:rgba(255,255,255,.35)"></i><i style="background:rgba(255,255,255,.35)"></i></span>']]);
-opciones('opLogo','logo',[['furgo','Furgo amarilla','<img alt="" src="'+LOGO_FURGO+'">'],['wc','Wind Camper','<img alt="" src="'+LOGO_WC+'">']]);
+function cfgGuardar(){try{localStorage.setItem('furgoConfig',JSON.stringify(cfg));return true}catch(e){toast('No se ha podido guardar en este móvil');return false}}
+function logoOpciones(){opciones('opLogo','logo',[['furgo','Furgo amarilla','<img alt="" src="'+LOGO_FURGO+'">'],['wc','Wind Camper','<img alt="" src="'+LOGO_WC+'">'],...(cfg.foto?[['foto','Mi foto','<img class="foto" alt="" src="'+cfg.foto+'">']]:[])])}
+logoOpciones();
+$('cNom').value=cfg.nombre;
+$('cNomForm').onsubmit=e=>{e.preventDefault();cfg.nombre=$('cNom').value.trim();$('cNom').blur();if(cfgGuardar()){cfgPon();toast('Nombre guardado')}};
+$('cSubir').onclick=()=>$('cFoto').click();
+$('cFoto').onchange=e=>{const a=e.target.files[0];e.target.value='';if(!a)return;
+  const u=URL.createObjectURL(a),i=new Image();
+  i.onerror=()=>{URL.revokeObjectURL(u);toast('Esa foto no se puede abrir')};
+  i.onload=()=>{const l=Math.min(i.naturalWidth,i.naturalHeight),c=document.createElement('canvas');c.width=c.height=256;
+    c.getContext('2d').drawImage(i,(i.naturalWidth-l)/2,(i.naturalHeight-l)/2,l,l,0,0,256,256);URL.revokeObjectURL(u);
+    const antes=[cfg.foto,cfg.logo];cfg.foto=c.toDataURL('image/png');cfg.logo='foto';
+    if(cfgGuardar()){logoOpciones();cfgPon();toast('Logo cambiado')}else{[cfg.foto,cfg.logo]=antes}};
+  i.src=u};
 /* resumen en grande: copia lo que ya enseña la app, no calcula nada */
 const GSOL='<circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M4 20l2-2M18 6l2-2"/>';
 const GTER='<path d="M10 14V5a2 2 0 014 0v9a4 4 0 11-4 0z"/>';
@@ -1193,6 +1237,50 @@ function cristalRender(){if(cfg.estilo!=='cristal')return;
   $('xaro').setAttribute('stroke',p<20?'#FF6B6B':p<40?'#FFE27A':'#fff');
   $('xaroA').textContent=sol.real&&sol.carga_a!=null?'Placas '+fmt(sol.carga_a,1)+' A':''}
 setInterval(cristalRender,2000);
+/* ---------- VIAJE: mapa y dónde está la furgo ----------
+   La posición NO va por el servidor público de mensajes. Cuando haya GPS, la
+   Rpi la dará en gps.json {"lat","lon","vel","t"} y solo se ve por Tailscale. */
+const viaje={mapa:null,mF:null,mY:null,furgo:null,yo:null,gps:false};
+try{const g=JSON.parse(localStorage.getItem('furgoAparcada')||'null');if(g&&isFinite(g.lat)&&isFinite(g.lon))viaje.furgo=g}catch(e){}
+function viajeCargar(){if(viaje.mapa||viaje.cargando)return;viaje.cargando=true;
+  const b='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/',l=document.createElement('link'),s=document.createElement('script');
+  l.rel='stylesheet';l.href=b+'leaflet.min.css';document.head.appendChild(l);
+  s.src=b+'leaflet.min.js';s.onerror=()=>{viaje.cargando=false;$('mapa').textContent='Sin internet: no se puede cargar el mapa'};
+  s.onload=()=>{viaje.cargando=false;$('mapa').textContent='';viaje.mapa=L.map('mapa').setView([40.2,-3.7],5);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(viaje.mapa);
+    viajeRender();if(viaje.furgo)viajeVer()};
+  document.head.appendChild(s)}
+function viajeMarca(k,p,letra,color){if(!viaje.mapa||!p)return;
+  if(viaje[k])viaje[k].setLatLng([p.lat,p.lon]);
+  else viaje[k]=L.marker([p.lat,p.lon],{icon:L.divIcon({className:'',html:'<div class="mk" style="background:'+color+'">'+letra+'</div>',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(viaje.mapa)}
+function viajeRender(){const f=viaje.furgo,y=viaje.yo;
+  viajeMarca('mF',f,'F','#E0483B');viajeMarca('mY',y,'Yo','#2373D9');
+  $('gpsPill').className='pill'+(viaje.gps?'':' off');$('gpsPill').lastChild.textContent=viaje.gps?'GPS conectado':'GPS sin poner';
+  $('vPos').textContent=f?f.lat.toFixed(5)+', '+f.lon.toFixed(5):'—';
+  $('vHora').textContent=f&&f.t?new Date(f.t).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
+  $('vVel').textContent=viaje.gps&&f&&f.vel!=null?Math.round(f.vel)+' km/h':'—';
+  let d='—';if(f&&y){const r=Math.PI/180,a=Math.sin((f.lat-y.lat)*r/2)**2+Math.cos(f.lat*r)*Math.cos(y.lat*r)*Math.sin((f.lon-y.lon)*r/2)**2,m=12742e3*Math.asin(Math.sqrt(a));d=m<1000?Math.round(m)+' m':fmt(m/1000,1)+' km'}
+  $('vDist').textContent=d;$('vFurgo').disabled=$('vIr').disabled=!f}
+function viajeVer(){if(viaje.mapa&&viaje.furgo)viaje.mapa.setView([viaje.furgo.lat,viaje.furgo.lon],16)}
+function viajePos(ok){if(!navigator.geolocation||!window.isSecureContext){toast('Para usar la ubicación abre la app por https');return}
+  toast('Buscando tu posición…');
+  navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lon:p.coords.longitude,t:Date.now()}),
+    e=>toast(e.code===1?'No has dado permiso de ubicación':'No encuentro tu posición'),{enableHighAccuracy:true,timeout:20000})}
+$('vYo').onclick=()=>viajePos(p=>{viaje.yo=p;viajeRender();if(viaje.mapa)viaje.mapa.setView([p.lat,p.lon],16)});
+$('vFurgo').onclick=viajeVer;
+$('vGuardar').onclick=()=>{if(viaje.furgo&&!confirm('¿Cambiar la posición guardada de la furgo por donde estás ahora?'))return;
+  viajePos(p=>{viaje.yo=p;viaje.furgo=p;try{localStorage.setItem('furgoAparcada',JSON.stringify(p))}catch(e){}viajeRender();viajeVer();toast('Posición guardada en este móvil')})};
+$('vIr').onclick=()=>{const f=viaje.furgo;if(f)window.open('https://www.google.com/maps/dir/?api=1&destination='+f.lat+','+f.lon,'_blank','noopener')};
+$('vForm').onsubmit=e=>{e.preventDefault();const d=$('vDestino').value.trim();if(d)window.open('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(d),'_blank','noopener')};
+async function viajeGps(){if(!DESDE_RASPI||!$('p-viaje').classList.contains('active')||document.hidden)return;
+  try{const r=await fetch('gps.json',{cache:'no-store'});if(!r.ok)throw 0;const g=await r.json();
+    if(isFinite(g.lat)&&isFinite(g.lon)){const pri=!viaje.gps;viaje.furgo={lat:+g.lat,lon:+g.lon,vel:g.vel,t:g.t*1000};viaje.gps=Date.now()-viaje.furgo.t<300e3;viajeRender();if(pri)viajeVer()}}
+  catch(e){viaje.gps=false;viajeRender()}}
+setInterval(viajeGps,20000);
+function viajeAbrir(){if($('p-viaje').classList.contains('active')){viajeCargar();viajeGps();if(viaje.mapa)viaje.mapa.invalidateSize()}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-go]'))setTimeout(viajeAbrir,60)});
+document.addEventListener('touchend',()=>setTimeout(viajeAbrir,80),{passive:true});
+viajeRender();viajeAbrir();
 const wifi={cerebro:{},nevera:{},cam1:{},cam2:{}};
 function wifiMensaje(t,v){const m=t.slice(PREF.length).match(/^(cerebro|nevera|cam1|cam2)\/(red|status)$/);
   if(m){wifi[m[1]][m[2]]=v;wifiRender()}}

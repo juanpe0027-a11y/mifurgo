@@ -1,7 +1,7 @@
 // Mi Furgo: la app se guarda en el móvil para abrirse aunque la Raspberry esté
 // apagada. Siempre intenta primero la versión nueva (3 s); si no llega, usa la guardada.
 // Los datos (nevera, batería) van en directo por internet, no se guardan aquí.
-const CACHE = 'mifurgo-v15';
+const CACHE = 'mifurgo-v16';
 const BASICO = ['./', './index.html', './manifest.json', './logo.svg', './icono-192.png', './icono-512.png',
   './icono-512-maskable.png', './apple-touch-icon.png', './logo-windcamper.png'];
 self.addEventListener('install', e => {
@@ -12,6 +12,7 @@ self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
+  if (u.pathname.endsWith('/gps.json')) return;   // la posición, siempre en directo
   const propio = u.origin === location.origin && u.port === location.port;
   const libreria = u.hostname === 'cdnjs.cloudflare.com' || u.hostname === 'unpkg.com' || u.hostname === 'cdn.jsdelivr.net';
   if (!propio && !libreria) return;            // vídeo, fotos y mensajes: en directo
