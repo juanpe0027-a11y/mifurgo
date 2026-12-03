@@ -987,7 +987,7 @@ const BAT_AH=300;
    y la base de datos de la Raspberry (horas de 30 días + resumen por días de más de un año) */
 let reg=[],regEsp=[],regPi=[],regDiasPi=[],regVer=7,regFilas=14;
 function regLeer(v){try{return(JSON.parse(v).v||[]).map(a=>({h:a[0],min:a[1]/100,max:a[2]/100,med:a[3]/100}))}catch(e){return null}}
-function regJuntar(){const m=new Map();regPi.forEach(p=>m.set(p.h,p));regEsp.forEach(p=>m.set(p.h,p));
+function regJuntar(){const m=new Map();regEsp.forEach(p=>m.set(p.h,p));regPi.forEach(p=>m.set(p.h,p));
   reg=[...m.values()].sort((a,b)=>a.h-b.h);regRender()}
 function regMensaje(v){const r=regLeer(v);if(r){regEsp=r;regJuntar()}}
 function regMensajePi(k,v){
