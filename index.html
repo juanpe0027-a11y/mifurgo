@@ -101,6 +101,7 @@
   .cx i{width:10px;height:10px;border-radius:50%;background:#6B7C8F}
   .cx.ok i{background:var(--green);box-shadow:0 0 8px var(--green)}
   .cx.mal i{background:var(--red);box-shadow:0 0 8px var(--red)}
+  #cxPi.medio i{background:#FF8C1A;box-shadow:0 0 8px #FF8C1A}
   .cx.medio i{background:var(--amber);box-shadow:0 0 8px var(--amber)}
   .regtabla{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;margin-top:12px}
   .regtabla th{color:var(--muted);font-weight:500;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
@@ -560,7 +561,6 @@
       <div class="grid g2">
         <div class="card"><h2>Wifi</h2><div id="wifiLista"></div>
           <p class="sub" style="margin-top:12px">Todo se conecta solo a DUCATO (furgo) o a la de casa. Aquí solo se ve: las claves no se cambian desde la app.</p></div>
-        <div class="card"><h2>Hora</h2><div class="kv"><span>Hora de la Rpi</span><b id="rpiHora">—</b><span>Hora de este aparato</span><b id="miHora">—</b></div><p class="sub" id="rpiHoraTxt" style="margin-top:12px"></p></div>
         <div class="card"><h2>Estilo</h2><div class="opc" id="opEstilo"></div></div>
         <div class="card"><h2>Nombre</h2><form class="fila" id="cNomForm" style="margin-top:0"><input class="campo" id="cNom" maxlength="20" placeholder="Mi Furgo" aria-label="Nombre de la app"><button class="btn">Guardar</button></form></div>
         <div class="card"><h2>Logo</h2><div class="opc" id="opLogo"></div>
@@ -1056,15 +1056,15 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-go]'))setTimeou
 solRender();
 
 /* ---------- luces de conexión ---------- */
-const conex={net:null,nev:null,pi:null};
+const conex={net:null,nev:null,pi:null,hora:true};
 function cxPon(id,estado,texto){const e=$(id);e.className='cx '+(estado===true?'ok':estado===false?'mal':estado==='medio'?'medio':'');
   e.lastChild.textContent=texto}
 function conexRender(){
   cxPon('cxNet',conex.net,'Internet');
   cxPon('cxNev',!conex.net?false:nev.esp?(nev.conectada?true:'medio'):(conex.nev===null?null:false),'Nevera');
-  cxPon('cxPi',!conex.net?false:conex.pi===null?null:conex.pi,'Rpi');
+  cxPon('cxPi',!conex.net?false:conex.pi===true&&!conex.hora?'medio':conex.pi,'Rpi');
   $('cxNev').title=!nev.esp?'El ESP de la nevera no está conectado':nev.conectada?'Nevera conectada':'El ESP está conectado pero no encuentra la nevera';
-  $('cxPi').title=conex.pi?'Rpi encendida':'Rpi apagada (la nevera y la batería siguen funcionando)';if(window.consumoRender)consumoRender()}
+  $('cxPi').title=conex.pi?(conex.hora?'Rpi encendida':'Rpi encendida, pero sin la hora actualizada'):'Rpi apagada (la nevera y la batería siguen funcionando)';if(window.consumoRender)consumoRender()}
 // si a los 8 s no ha llegado nada de un aparato, se da por apagado
 setTimeout(()=>{if(conex.nev===null)conex.nev=false;if(conex.pi===null)conex.pi=false;conexRender()},8000);
 setInterval(conexRender,2000);
@@ -1226,19 +1226,6 @@ renderLights();tick();setInterval(tick,LIGERA?4000:1500);if(!LIGERA)requestAnima
    El ESP32 de la furgo publica en estos canales y la app los lee
    desde cualquier sitio (casa, 4G...).
    ====================================================== */
-/* reloj de la Rpi: viene en la cabecera de su página, sin gastar casi datos */
-let rpiDesfase=null;
-function rpiHoraPinta(){if(!$('p-config').classList.contains('active'))return;const ahora=Date.now(),t=x=>new Date(x).toLocaleTimeString('es-ES'),d=x=>new Date(x).toLocaleDateString('es-ES');
-  $('miHora').textContent=t(ahora);const r=rpiDesfase===null?null:ahora+rpiDesfase,s=Math.round(Math.abs(rpiDesfase||0)/1000);
-  $('rpiHora').textContent=r===null?'—':t(r)+(d(r)!==d(ahora)?' · '+d(r):'');
-  $('rpiHoraTxt').textContent=!DESDE_RASPI?'La hora de la Rpi solo se ve abriendo la app desde la Rpi (Tailscale o wifi de la furgo).':r===null?'Sin respuesta de la Rpi.':s<=5?'La Rpi está en hora.':'La Rpi va '+(s<120?s+' segundos':s<7200?Math.round(s/60)+' minutos':s<172800?Math.round(s/3600)+' horas':Math.round(s/86400)+' días')+(rpiDesfase<0?' atrasada.':' adelantada.')}
-async function rpiHoraMira(){if(!DESDE_RASPI||document.hidden||!$('p-config').classList.contains('active'))return;
-  try{const a=Date.now(),r=await fetch('manifest.json',{method:'HEAD',cache:'no-store'}),b=Date.now(),h=Date.parse(r.headers.get('Date'));
-    rpiDesfase=r.ok&&isFinite(h)&&b-a<8000?h+500-(a+b)/2:null}catch(e){rpiDesfase=null}rpiHoraPinta()}
-setInterval(rpiHoraPinta,1000);setInterval(rpiHoraMira,60000);
-document.addEventListener('click',()=>setTimeout(()=>{if($('p-config').classList.contains('active')&&rpiDesfase===null)rpiHoraMira()},50));
-setTimeout(rpiHoraMira,500);
-
 /* ---------- CONFIGURACIÓN: wifi, estilo y logo ---------- */
 const cfg={estilo:'normal',logo:'furgo',nombre:'',foto:''};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('furgoConfig')||'{}'))}catch(e){}
@@ -1551,6 +1538,7 @@ if(window.mqtt){
       if(k==='status'){esp.cerebro=v==='online';conex.pi=esp.cerebro;conexRender();espEstado()}
       else if(k==='visto'&&v)vistoPon('pi',+v*1000);
       else if(k==='senal_4g'&&v){try{red.s4g=JSON.parse(v)}catch(e){}}
+      else if(k==='hora_ok'){conex.hora=v!=='OFF';conexRender()}
       else if(k==='vigilancia')esp.vig=v==='ON';
       else if(/^cam\d+\/grabando$/.test(k)){const c=S.cams.find(x=>x.id===k.split('/')[0]);if(c){c.grabando=v==='ON';fotoTexto(c)}esp.grabando=S.cams.some(x=>x.grabando)}
       else if(k==='ultimo_aviso'&&v)$('espAviso').textContent='a las '+v.slice(0,5);
