@@ -561,7 +561,7 @@
 
     <!-- ============ VIAJE ============ -->
     <section class="page" id="p-viaje">
-      <div class="ptitle"><h1>Viaje</h1><span class="pill off" id="gpsPill"><i></i><span>GPS sin poner</span></span></div>
+      <div class="ptitle"><h1>Coches</h1><span class="pill off" id="gpsPill"><i></i><span>GPS sin poner</span></span></div>
       <div class="grid g2">
         <div class="card" style="padding:12px"><div id="mapa">Cargando mapa…</div>
           <div class="fila"><button class="btn sec" id="vYo">Dónde estoy</button><button class="btn sec" id="vFurgo">Ver la furgo</button></div></div>
@@ -569,6 +569,10 @@
           <div class="kv"><span>Posición</span><b id="vPos">—</b><span>Guardada</span><b id="vHora">—</b><span>Velocidad</span><b id="vVel">—</b><span>Está a</span><b id="vDist">—</b></div>
           <div class="fila"><button class="btn" id="vGuardar">He aparcado aquí</button><button class="btn sec" id="vIr">Llévame a la furgo</button></div>
           <p class="sub" style="margin-top:12px">Hasta que pongas el GPS, la posición es la que guardes con «He aparcado aquí» usando este móvil.</p></div>
+        <div class="card"><h2>El coche</h2>
+          <div class="kv"><span>Posición</span><b id="vCPos">—</b><span>Guardado</span><b id="vCHora">—</b><span>Está a</span><b id="vCDist">—</b></div>
+          <div class="fila"><button class="btn sec" id="vCoche">Ver el coche</button><button class="btn sec" id="vCIr">Llévame al coche</button></div>
+          <p class="sub" style="margin-top:12px">Lo guarda el móvil al bajarte del coche (se corta su Bluetooth) y lo manda a la Rpi.</p></div>
         <div class="card"><h2>Ir a un sitio</h2>
           <form class="fila" id="vForm" style="margin-top:0"><input class="campo" id="vDestino" placeholder="¿A dónde vas?" aria-label="Destino" enterkeyhint="go"><button class="btn">Abrir Google Maps</button></form></div>
       </div>
@@ -679,7 +683,7 @@ const ic={
   viaje:'<path d="M12 22s7-7 7-12.5A7 7 0 005 9.5C5 15 12 22 12 22z"/><circle cx="12" cy="9.5" r="2.5"/>',
   config:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>'
 };
-const pages=[['inicio','Batería'],['calefaccion','Calef.'],['nevera','Nevera'],['agua','Agua'],['camaras','Cámaras'],['luces','Luces'],['viaje','Viaje'],['config','Config.']];
+const pages=[['inicio','Batería'],['calefaccion','Calef.'],['nevera','Nevera'],['agua','Agua'],['camaras','Cámaras'],['luces','Luces'],['viaje','Coches'],['config','Config.']];
 function navBtn(cls,[id,label],size){return `<button class="${cls}" data-go="${id}"><svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${ic[id]}</svg>${label}${id==='inicio'?'<span class="dot"></span>':''}</button>`}
 $('side').insertAdjacentHTML('beforeend',pages.map(p=>navBtn('navbtn',p,28)).join(''));
 $('tabbar').innerHTML=pages.map(p=>navBtn('',p,22)).join('');
@@ -1298,7 +1302,10 @@ setInterval(cristalRender,2000);
 /* ---------- VIAJE: mapa y dónde está la furgo ----------
    La posición NO va por el servidor público de mensajes. Cuando haya GPS, la
    Rpi la dará en gps.json {"lat","lon","vel","t"} y solo se ve por Tailscale. */
-const viaje={mapa:null,mF:null,mY:null,furgo:null,yo:null,gps:false};
+const viaje={mapa:null,mF:null,mY:null,mC:null,furgo:null,coche:null,yo:null,gps:false};
+try{const g=JSON.parse(localStorage.getItem('furgoCoche')||'null');if(g&&isFinite(g.lat)&&isFinite(g.lon))viaje.coche=g}catch(e){}
+function viajeDist(a,b){if(!a||!b)return '—';const r=Math.PI/180,s=Math.sin((a.lat-b.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((a.lon-b.lon)*r/2)**2,m=12742e3*Math.asin(Math.sqrt(s));return m<1000?Math.round(m)+' m':fmt(m/1000,1)+' km'}
+function viajeHora(t){return t?new Date(t).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—'}
 try{const g=JSON.parse(localStorage.getItem('furgoAparcada')||'null');if(g&&isFinite(g.lat)&&isFinite(g.lon))viaje.furgo=g}catch(e){}
 function viajeCargar(){if(viaje.mapa||viaje.cargando)return;viaje.cargando=true;
   const b='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/',l=document.createElement('link'),s=document.createElement('script');
@@ -1318,7 +1325,10 @@ function viajeRender(){const f=viaje.furgo,y=viaje.yo;
   $('vHora').textContent=f&&f.t?new Date(f.t).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
   $('vVel').textContent=viaje.gps&&f&&f.vel!=null?Math.round(f.vel)+' km/h':'—';
   let d='—';if(f&&y){const r=Math.PI/180,a=Math.sin((f.lat-y.lat)*r/2)**2+Math.cos(f.lat*r)*Math.cos(y.lat*r)*Math.sin((f.lon-y.lon)*r/2)**2,m=12742e3*Math.asin(Math.sqrt(a));d=m<1000?Math.round(m)+' m':fmt(m/1000,1)+' km'}
-  $('vDist').textContent=d;$('vFurgo').disabled=$('vIr').disabled=!f}
+  $('vDist').textContent=d;$('vFurgo').disabled=$('vIr').disabled=!f;
+  const c=viaje.coche;viajeMarca('mC',c,'C','#2E9E5B');
+  $('vCPos').textContent=c?c.lat.toFixed(5)+', '+c.lon.toFixed(5):'—';$('vCHora').textContent=c?viajeHora(c.t):'—';
+  $('vCDist').textContent=viajeDist(c,y);$('vCoche').disabled=$('vCIr').disabled=!c}
 function viajeVer(){if(viaje.mapa&&viaje.furgo)viaje.mapa.setView([viaje.furgo.lat,viaje.furgo.lon],16)}
 function viajePos(ok){if(!navigator.geolocation||!window.isSecureContext){toast('Para usar la ubicación abre la app por https');return}
   toast('Buscando tu posición…');
@@ -1326,6 +1336,8 @@ function viajePos(ok){if(!navigator.geolocation||!window.isSecureContext){toast(
     e=>toast(e.code===1?'No has dado permiso de ubicación':'No encuentro tu posición'),{enableHighAccuracy:true,timeout:20000})}
 $('vYo').onclick=()=>viajePos(p=>{viaje.yo=p;viajeRender();if(viaje.mapa)viaje.mapa.setView([p.lat,p.lon],16)});
 $('vFurgo').onclick=viajeVer;
+$('vCoche').onclick=()=>{const c=viaje.coche;if(viaje.mapa&&c)viaje.mapa.setView([c.lat,c.lon],16)};
+$('vCIr').onclick=()=>{const c=viaje.coche;if(c)window.open('https://www.google.com/maps/dir/?api=1&destination='+c.lat+','+c.lon,'_blank','noopener')};
 $('vGuardar').onclick=()=>{if(viaje.furgo&&!confirm('¿Cambiar la posición guardada de la furgo por donde estás ahora?'))return;
   viajePos(p=>{viaje.yo=p;viaje.furgo=p;try{localStorage.setItem('furgoAparcada',JSON.stringify(p))}catch(e){}viajeRender();viajeVer();toast('Posición guardada en este móvil')})};
 $('vIr').onclick=()=>{const f=viaje.furgo;if(f)window.open('https://www.google.com/maps/dir/?api=1&destination='+f.lat+','+f.lon,'_blank','noopener')};
@@ -1334,7 +1346,11 @@ async function viajeGps(){if(!DESDE_RASPI||!$('p-viaje').classList.contains('act
   try{const r=await fetch('gps.json',{cache:'no-store'});if(!r.ok)throw 0;const g=await r.json();
     if(isFinite(g.lat)&&isFinite(g.lon)){const pri=!viaje.gps;viaje.furgo={lat:+g.lat,lon:+g.lon,vel:g.vel,t:g.t*1000};viaje.gps=Date.now()-viaje.furgo.t<300e3;viajeRender();if(pri)viajeVer()}}
   catch(e){viaje.gps=false;viajeRender()}
-  if(!viaje.gps&&DESDE_TS)viajeAparcado()}
+  if(!viaje.gps&&DESDE_TS)viajeAparcado();if(DESDE_TS)viajeCoche()}
+async function viajeCoche(){
+  try{const r=await fetch('/aparcado?que=coche',{cache:'no-store'});if(!r.ok)return;const g=await r.json();
+    if(isFinite(g.lat)&&isFinite(g.lon)&&g.t>(viaje.coche&&viaje.coche.t||0)){viaje.coche={lat:+g.lat,lon:+g.lon,t:g.t};
+      try{localStorage.setItem('furgoCoche',JSON.stringify(viaje.coche))}catch(e){}viajeRender()}}catch(e){}}
 /* sitio que manda el móvil al apagarse la radio: lo guarda la Rpi y solo se ve por Tailscale */
 async function viajeAparcado(){
   try{const r=await fetch('/aparcado',{cache:'no-store'});if(!r.ok)return;const g=await r.json();
