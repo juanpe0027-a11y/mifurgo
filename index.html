@@ -573,7 +573,8 @@
           <input class="campo" id="nCoche" maxlength="20" aria-label="Nombre del coche" style="font-weight:700;margin:22px 0 2px">
           <div class="kv"><span>Posición</span><b id="vCPos">—</b><span>Guardado</span><b id="vCHora">—</b><span>Está a</span><b id="vCDist">—</b></div>
           <div class="fila"><button class="btn sec" id="vCoche">Ver en el mapa</button><button class="btn sec" id="vCIr">Llévame</button></div>
-          <p class="sub" style="margin-top:12px">Lo guarda el móvil al bajarte del coche (se corta su Bluetooth) y lo manda a la Rpi.</p></div>
+          <p class="sub" style="margin-top:12px">Lo guarda el móvil al bajarte del coche (se corta su Bluetooth) y lo manda a la Rpi.</p>
+          <div class="fila" id="vTsFila" style="display:none"><button class="btn" id="vTs">Ver los últimos sitios (Tailscale)</button></div></div>
         <div class="card"><h2>Ir a un sitio</h2>
           <form class="fila" id="vForm" style="margin-top:0"><input class="campo" id="vDestino" placeholder="¿A dónde vas?" aria-label="Destino" enterkeyhint="go"><button class="btn">Abrir Google Maps</button></form></div>
       </div>
@@ -956,6 +957,7 @@ document.querySelectorAll('#calidadSeg button').forEach(b=>b.onclick=()=>{vid.ca
   calidadRender();vidParar();camVideoUpdate();toast(vid.calidad==='ahorro'?'Modo ahorro':'Modo normal')});
 calidadRender();
 if(location.search==='?camaras')setTimeout(()=>go('camaras'),0);
+if(location.search==='?viaje')setTimeout(()=>go('viaje'),0);
 setInterval(camVideoUpdate,1000);
 document.addEventListener('visibilitychange',()=>{camVideoUpdate();fotosActualizar(true)});
 document.addEventListener('click',e=>{if(e.target.closest('[data-go="camaras"]'))setTimeout(()=>fotosActualizar(true),50)});
@@ -1348,21 +1350,24 @@ $('vGuardar').onclick=()=>{if(viaje.furgo&&!confirm('¿Cambiar la posición guar
   viajePos(p=>{viaje.yo=p;viaje.furgo=p;try{localStorage.setItem('furgoAparcada',JSON.stringify(p))}catch(e){}viajeRender();viajeVer();toast('Posición guardada en este móvil')})};
 $('vIr').onclick=()=>{const f=viaje.furgo;if(f)window.open('https://www.google.com/maps/dir/?api=1&destination='+f.lat+','+f.lon,'_blank','noopener')};
 $('vForm').onsubmit=e=>{e.preventDefault();const d=$('vDestino').value.trim();if(d)window.open('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(d),'_blank','noopener')};
-async function viajeGps(){if(!DESDE_RASPI||!$('p-viaje').classList.contains('active')||document.hidden)return;
+async function viajeGps(){if(!DESDE_RASPI&&location.protocol==='https:'&&$('p-viaje').classList.contains('active')&&!document.hidden){viajeAparcado(TS_APP);viajeCoche(TS_APP)}
+  if(!DESDE_RASPI||!$('p-viaje').classList.contains('active')||document.hidden)return;
   try{const r=await fetch('gps.json',{cache:'no-store'});if(!r.ok)throw 0;const g=await r.json();
     if(isFinite(g.lat)&&isFinite(g.lon)){const pri=!viaje.gps;viaje.furgo={lat:+g.lat,lon:+g.lon,vel:g.vel,t:g.t*1000};viaje.gps=Date.now()-viaje.furgo.t<300e3;viajeRender();if(pri)viajeVer()}}
   catch(e){viaje.gps=false;viajeRender()}
   if(!viaje.gps&&DESDE_TS)viajeAparcado();if(DESDE_TS)viajeCoche()}
-async function viajeCoche(){
-  try{const r=await fetch('/aparcado?que=coche',{cache:'no-store'});if(!r.ok)return;const g=await r.json();
+async function viajeCoche(base){
+  try{const r=await fetch((base?base+'aparcado':'/aparcado')+'?que=coche',{cache:'no-store'});if(!r.ok)return;const g=await r.json();
     if(isFinite(g.lat)&&isFinite(g.lon)&&g.t>(viaje.coche&&viaje.coche.t||0)){viaje.coche={lat:+g.lat,lon:+g.lon,t:g.t};
       try{localStorage.setItem('furgoCoche',JSON.stringify(viaje.coche))}catch(e){}viajeRender()}}catch(e){}}
 /* sitio que manda el móvil al apagarse la radio: lo guarda la Rpi y solo se ve por Tailscale */
-async function viajeAparcado(){
-  try{const r=await fetch('/aparcado',{cache:'no-store'});if(!r.ok)return;const g=await r.json();
+async function viajeAparcado(base){
+  try{const r=await fetch(base?base+'aparcado':'/aparcado',{cache:'no-store'});if(!r.ok)return;const g=await r.json();
     if(isFinite(g.lat)&&isFinite(g.lon)&&g.t>(viaje.furgo&&viaje.furgo.t||0)){viaje.furgo={lat:+g.lat,lon:+g.lon,t:g.t};
       try{localStorage.setItem('furgoAparcada',JSON.stringify(viaje.furgo))}catch(e){}viajeRender();viajeVer()}}catch(e){}}
 setInterval(viajeGps,20000);
+/* desde la web pública el navegador no deja leer la Rpi: se abre la app servida por la Rpi */
+if(ABRIR_RASPI){$('vTsFila').style.display='';$('vTs').onclick=()=>{location.href=TS_APP+'?viaje#k='+CLAVE}}
 function viajeAbrir(){if($('p-viaje').classList.contains('active')){viajeCargar();viajeGps();if(viaje.mapa)viaje.mapa.invalidateSize()}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-go]'))setTimeout(viajeAbrir,60)});
 document.addEventListener('touchend',()=>setTimeout(viajeAbrir,80),{passive:true});
