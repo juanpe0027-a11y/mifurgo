@@ -475,6 +475,10 @@
               <span>Bujía</span><b id="hGlow">--</b>
               <span>Bomba de gasoil</span><b id="hPump">--</b>
             </div>
+            <div id="hErrBox" style="display:none;margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(255,77,77,.12);border:1px solid rgba(255,77,77,.45)">
+              <div id="hErrTit" style="font-weight:700;color:#ff6b6b;font-size:1.05em"></div>
+              <div id="hErrTxt" style="margin-top:6px;line-height:1.4"></div>
+            </div>
           </div>
           <div class="card">
             <h2>Programación</h2>
@@ -767,7 +771,7 @@ function renderHeater(){
   /* la calefacción aún no está conectada: no se inventan datos */
   $('hIn').textContent='—';$('hOut').textContent='—';$('hCase').textContent='—';
   $('hVolt').textContent=S.batt.desdeNevera?fmt(S.batt.v,1)+' V':'—';
-  $('hSt').textContent='Sin conectar';['hErr','hErr2','hFan','hGlow','hPump'].forEach(i=>$(i).textContent='—');if(calReal()){calRender();return}
+  $('hErrBox').style.display='none';$('hSt').textContent='Sin conectar';['hErr','hErr2','hFan','hGlow','hPump'].forEach(i=>$(i).textContent='—');if(calReal()){calRender();return}
   $('hState').lastChild.textContent='Sin conectar';$('hState').classList.add('off');
 }
 $('hPlus').onclick=()=>{if(calReal()){toast('La temperatura se cambia en el mando');return}const h=S.heater;if(h.mode==='termo')h.target=Math.min(32,h.target+1);else h.level=Math.min(10,h.level+1);renderHeater()};
@@ -777,6 +781,20 @@ const cal={esp:false,enlace:false,d:null};
 function calReal(){return typeof cal!=='undefined'&&cal.esp&&cal.enlace&&!!cal.d}
 const CAL_EST=['Apagada','Arrancando','Precalentando','Fallo al arrancar: reintenta','Encendiendo la llama','Funcionando','Orden de apagar recibida','Apagándose','Enfriándose'];
 const CAL_ERR={2:'batería baja',3:'voltaje alto',4:'bujía',5:'bomba',6:'demasiado caliente',7:'ventilador',8:'sin comunicación',9:'se apagó la llama',10:'sensor de temperatura',11:'no enciende',12:'primer intento fallido',13:'exceso de gasoil'};
+/* qué significa cada error y qué mirar (código E-xx del mando = valor - 1) */
+const CAL_AYUDA={
+ 2:'La batería tiene poco voltaje y la calefacción se para para protegerla. Carga la batería y revisa los cables y el fusible de la calefacción.',
+ 3:'Le llega demasiado voltaje. Revisa el cargador, las placas o el alternador.',
+ 4:'La bujía no calienta. Puede estar sucia, rota o con el cable suelto.',
+ 5:'La bomba de gasoil no funciona bien. Revisa su cable y su conector.',
+ 6:'Se ha calentado demasiado. Mira que la entrada y la salida de aire no estén tapadas.',
+ 7:'El ventilador no gira bien. Puede estar bloqueado o con el cable suelto.',
+ 8:'El mando y la calefacción no se entienden. Revisa el cable del mando y sus empalmes.',
+ 9:'La llama se apagó mientras funcionaba. Suele ser falta de gasoil, aire en el tubo o el filtro sucio.',
+ 10:'Falla el sensor de temperatura de la calefacción.',
+ 11:'No ha conseguido encender. Suele ser falta de gasoil, aire en el tubo, la bujía sucia o la batería baja.',
+ 12:'Falló el primer intento de encender. Normalmente lo vuelve a intentar sola; si se repite, mira lo mismo que en E-10.',
+ 13:'Ha echado demasiado gasoil y se ha apagado para protegerse. Revisa la bomba y el tubo de gasoil.'};
 /* código como sale en el mando: E-01 = 2, E-02 = 3 ... */
 function calCod(n){return n>=2?'E-'+String(n-1).padStart(2,'0')+' · '+(CAL_ERR[n]||'error desconocido'):'Sin error'}
 function calRender(){const d=cal.d,e=CAL_EST[d.estado]||'—',er=CAL_ERR[d.error];
@@ -784,7 +802,10 @@ function calRender(){const d=cal.d,e=CAL_EST[d.estado]||'—',er=CAL_ERR[d.error
   $('hVal').textContent=d.modo===0x32?d.pedido+'°':fmt(d.pedido/10,1);$('hLbl').textContent=d.modo===0x32?'objetivo (puesto en el mando)':'Hz de bomba (puesto en el mando)';
   document.querySelectorAll('#hModeSeg button').forEach(b=>b.classList.toggle('sel',(b.dataset.m==='termo')===(d.modo===0x32)));
   $('hIn').textContent=d.interior!=null?d.interior+' °C (sensor del mando)':S.inside==null?'—':fmt(S.inside)+' °C';
-  $('hErr').textContent=calCod(d.error);$('hErr2').textContent=d.error_guardado==null?'—':calCod(d.error_guardado);
+  $('hErr').textContent=calCod(d.error);
+  {const n=d.error>=2?d.error:(d.error_guardado>=2?d.error_guardado:0);$('hErrBox').style.display=n?'':'none';
+   if(n){$('hErrTit').textContent=(d.error>=2?'Error ahora: ':'Último error guardado: ')+calCod(n);$('hErrTxt').textContent=CAL_AYUDA[n]||'Error que no conozco. Mira el manual de la calefacción.'}
+   if(d.error>=2&&cal.avisado!==d.error){cal.avisado=d.error;toast('Calefacción: '+calCod(d.error))}if(d.error<2)cal.avisado=0}$('hErr2').textContent=d.error_guardado==null?'—':calCod(d.error_guardado);
   $('hFan').textContent=d.ventilador==null?'—':d.ventilador+' rpm'+(d.ventilador_v?' · '+fmt(d.ventilador_v,1)+' V':'');
   $('hGlow').textContent=d.bujia_v==null?'—':(d.bujia_v||d.bujia_a?fmt(d.bujia_v,1)+' V · '+fmt(d.bujia_a,1)+' A':'apagada');
   $('hPump').textContent=d.bomba==null?'—':fmt(d.bomba,1)+' Hz'+(d.bomba_pedida?' (pedida '+fmt(d.bomba_pedida,1)+' Hz)':'');
