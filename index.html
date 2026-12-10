@@ -481,6 +481,12 @@
             </div>
           </div>
           <div class="card">
+            <h2>Cebar gasoil</h2>
+            <p class="sub">La bomba echa gasoil para llenar el tubo (después de quedarse sin gasoil o cambiar el filtro). Solo funciona con la calefacción apagada.</p>
+            <div class="fila" style="margin-top:10px"><button class="btn" id="hCebar">Cebar 30 segundos</button><button class="btn sec" id="hCebarStop">Parar</button></div>
+            <p class="sub" id="hCebarEst" style="margin-top:8px"></p>
+          </div>
+          <div class="card">
             <h2>Programación</h2>
             <div class="row"><div><div class="t">Encender por la mañana</div><div class="d">Todos los días a las <input type="time" class="hora" data-hora="prog1" value="07:00" aria-label="Hora de encender"></div></div><button class="switch" data-sw="prog1"></button></div>
             <div class="row"><div><div class="t">Apagar por la noche</div><div class="d">Todos los días a las <input type="time" class="hora" data-hora="prog2" value="00:30" aria-label="Hora de apagar"></div></div><button class="switch on" data-sw="prog2"></button></div>
@@ -810,7 +816,8 @@ function calRender(){const d=cal.d,e=CAL_EST[d.estado]||'—',er=CAL_ERR[d.error
   $('hGlow').textContent=d.bujia_v==null?'—':(d.bujia_v||d.bujia_a?fmt(d.bujia_v,1)+' V · '+fmt(d.bujia_a,1)+' A':'apagada');
   $('hPump').textContent=d.bomba==null?'—':fmt(d.bomba,1)+' Hz'+(d.bomba_pedida?' (pedida '+fmt(d.bomba_pedida,1)+' Hz)':'');
   $('hCase').textContent=d.calentador+' °C';$('hVolt').textContent=fmt(d.voltios,1)+' V';
-  $('hSt').textContent=e;
+  $('hSt').textContent=d.cebando?'Cebando gasoil':e;
+  $('hCebarEst').textContent=d.cebando?'Cebando ahora… bomba a '+fmt(d.bomba,1)+' Hz':'';
   $('hState').lastChild.textContent=d.error>=2?'Error E-'+String(d.error-1).padStart(2,'0'):e;$('hState').classList.toggle('err',d.error>=2);$('hState').classList.toggle('off',!d.encendida)}
 function calMensaje(k,v){
   if(k==='status')cal.esp=v==='online';else if(k==='conectada')cal.enlace=v==='ON';
@@ -822,6 +829,11 @@ function calOrden(enc){
   if(!calReal()||!nevCli){toast('La calefacción todavía no está conectada');return false}
   nevCli.publish(PREF+'calefaccion/cambiar/orden',enc?'encender':'apagar',{qos:0,retain:false});
   toast(enc?'Mandando encender…':'Mandando apagar…');return true}
+$('hCebar').onclick=()=>{
+  if(!calReal()||!nevCli){toast('La calefacción todavía no está conectada');return}
+  if(cal.d.estado!==0){toast('Para cebar, la calefacción tiene que estar apagada');return}
+  if(confirm('¿Cebar gasoil 30 segundos? La bomba hará tic-tic.'))nevCli.publish(PREF+'calefaccion/cambiar/orden','cebar:30',{qos:0,retain:false})};
+$('hCebarStop').onclick=()=>{if(nevCli)nevCli.publish(PREF+'calefaccion/cambiar/orden','parar_cebado',{qos:0,retain:false})};
 $('hPower').onclick=()=>{
   if(!calReal()){toast('La calefacción todavía no está conectada');return}
   const enc=!cal.d.encendida;

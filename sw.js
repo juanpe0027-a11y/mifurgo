@@ -1,7 +1,7 @@
-﻿// Mi Furgo: la app se guarda en el mÃ³vil para abrirse aunque la Raspberry estÃ©
+// Mi Furgo: la app se guarda en el mÃ³vil para abrirse aunque la Raspberry estÃ©
 // apagada. Siempre intenta primero la versiÃ³n nueva (3 s); si no llega, usa la guardada.
 // Los datos (nevera, baterÃ­a) van en directo por internet, no se guardan aquÃ­.
-const CACHE = 'mifurgo-v30';
+const CACHE = 'mifurgo-v31';
 const BASICO = ['./', './index.html', './manifest.json', './logo.svg', './icono-192.png', './icono-512.png',
   './icono-512-maskable.png', './apple-touch-icon.png', './logo-windcamper.png'];
 self.addEventListener('install', e => {
