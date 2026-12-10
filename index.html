@@ -64,6 +64,9 @@
   details.plega>summary::after{content:'';width:10px;height:10px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg);transition:transform .2s;flex:none;margin-right:4px}
   details.plega[open]>summary::after{transform:rotate(-135deg)}
   details.plega[open]>summary{margin-bottom:12px}
+  .buscar{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:12px}
+  .buscar .btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;font-size:13px;line-height:1.2;min-height:72px;justify-content:center}
+  .buscar .btn span{font-size:24px}
   details.plega2{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
   details.plega2>summary{cursor:pointer;color:var(--title);font-weight:600;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center}
   details.plega2>summary::-webkit-details-marker{display:none}
@@ -659,6 +662,9 @@
           <div class="fila"><button class="btn sec" id="vCoche">Ver en el mapa</button><button class="btn sec" id="vCIr">Llévame</button></div>
           <p class="sub" style="margin-top:12px">Lo guarda el móvil al bajarte del coche (se corta su Bluetooth) y lo manda a la Rpi.</p>
           <div class="fila" id="vTsFila" style="display:none"><button class="btn" id="vTs">Ver los últimos sitios (Tailscale)</button></div></div>
+        <div class="card"><h2>Buscar cerca</h2>
+          <p class="sub">Abre Google Maps buscando alrededor de donde estás (allí ves precios, valoraciones y cómo llegar).</p>
+          <div class="buscar" id="vBuscar"></div></div>
         <div class="card"><h2>Ir a un sitio</h2>
           <form class="fila" id="vForm" style="margin-top:0"><input class="campo" id="vDestino" placeholder="¿A dónde vas?" aria-label="Destino" enterkeyhint="go"><button class="btn">Abrir Google Maps</button></form></div>
       </div>
@@ -1506,6 +1512,15 @@ $('vCIr').onclick=()=>{const c=viaje.coche;if(c)window.open('https://www.google.
 $('vGuardar').onclick=()=>{if(viaje.furgo&&!confirm('¿Cambiar la posición guardada de la furgo por donde estás ahora?'))return;
   viajePos(p=>{viaje.yo=p;viaje.furgo=p;try{localStorage.setItem('furgoAparcada',JSON.stringify(p))}catch(e){}viajeRender();viajeVer();toast('Posición guardada en este móvil')})};
 $('vIr').onclick=()=>{const f=viaje.furgo;if(f)window.open('https://www.google.com/maps/dir/?api=1&destination='+f.lat+','+f.lon,'_blank','noopener')};
+/* BUSCAR CERCA: abre Google Maps (la app de Maps usa tu posición; la app de la furgo no la manda a nadie) */
+const MAPS_BUSCA=[['⛽','Gasolinera','gasolinera'],['🛒','Mercadona','Mercadona'],['🍽️','Comer','restaurantes'],['☕','Café','cafetería'],
+  ['🚐','Área autocaravanas','área de autocaravanas'],['⛺','Camping','camping'],['💧','Agua potable','fuente de agua potable'],['🧺','Lavandería','lavandería autoservicio'],
+  ['🔧','Taller','taller mecánico'],['💊','Farmacia','farmacia'],['🏧','Cajero','cajero automático'],['🅿️','Aparcar','aparcamiento']];
+function mapsAbrir(u){const w=window.open(u,'_blank');if(w)try{w.opener=null}catch(e){}else location.href=u}
+function mapsBuscar(q){mapsAbrir('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q))}
+function mapsIr(d){mapsAbrir('https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(d))}
+$('vBuscar').innerHTML=MAPS_BUSCA.map((x,i)=>'<button class="btn sec" data-mb="'+i+'"><span>'+x[0]+'</span>'+x[1]+'</button>').join('');
+$('vBuscar').onclick=e=>{const b=e.target.closest('[data-mb]');if(b)mapsBuscar(MAPS_BUSCA[+b.dataset.mb][2])};
 $('vForm').onsubmit=e=>{e.preventDefault();const d=$('vDestino').value.trim();if(d)window.open('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(d),'_blank','noopener')};
 async function viajeGps(){if(!DESDE_RASPI&&location.protocol==='https:'&&$('p-viaje').classList.contains('active')&&!document.hidden){viajeAparcado(TS_APP);viajeCoche(TS_APP)}
   if(!DESDE_RASPI||!$('p-viaje').classList.contains('active')||document.hidden)return;
@@ -1631,6 +1646,23 @@ function vozCalef(enc,apa,orden){
       calOrden(on)?'Orden enviada: '+(on?'encender':'apagar')+' la calefacción.':'No he podido mandar la orden.')}
   if(orden)return'Desde aquí solo puedo encender o apagar la calefacción. La temperatura se cambia en el mando.';
   return'La calefacción está '+(cal.d.encendida?'encendida.':'apagada.')}
+/* VIAJE por voz: busca sitios cerca o abre la ruta en Google Maps */
+function vozMaps(t,hay){
+  const ir=t.match(/ (?:llevame|lleveme|llevanos|vamos|ir|navega|navegar|ruta|como llego|como se llega|cuanto tardo(?: en llegar)?|cuanto se tarda(?: en llegar)?|cuantos km hay|cuantos kilometros hay) (?:a|al|hasta|hacia|para) (?:la |el |los |las )?(.+?) $/);
+  if(ir&&!/^(la |el )?(furgo|furgoneta|coche|casa de la furgo)$/.test(ir[1])){mapsIr(ir[1]);return'Abro Google Maps con la ruta a '+ir[1]+'.'}
+  const L=[['gasolinera|gasolineras|repostar|gasolina|surtidor','gasolinera','una gasolinera'],
+    ['mercadona','Mercadona','un Mercadona'],['supermercado|super|comprar comida|hacer la compra','supermercado','un supermercado'],
+    ['comer|cenar|almorzar|desayunar|restaurante|restaurantes|menu del dia','restaurantes','sitios para comer'],
+    ['cafe|cafeteria|cafeterias','cafetería','una cafetería'],
+    ['area de autocaravanas|areas de autocaravanas|autocaravanas|pernoctar|donde dormir|sitio para dormir','área de autocaravanas','áreas de autocaravanas'],
+    ['camping|campings','camping','un camping'],
+    ['agua potable|fuente|fuentes|llenar (el )?agua|rellenar (el )?agua|cargar agua','fuente de agua potable','agua potable'],
+    ['lavanderia|lavanderias|lavar la ropa','lavandería autoservicio','una lavandería'],
+    ['taller|mecanico|neumaticos|ruedas','taller mecánico','un taller'],
+    ['farmacia|farmacias','farmacia','una farmacia'],['cajero|cajeros|sacar dinero','cajero automático','un cajero'],
+    ['aparcamiento|aparcar|parking','aparcamiento','dónde aparcar']];
+  for(const [r,q,txt] of L)if(hay(r)){mapsBuscar(q);return'Abro Google Maps buscando '+txt+' cerca de ti.'}
+  return null}
 function vozCebar(parar){
   if(!(typeof calReal==='function'&&calReal())||!nevCli)return'La calefacción todavía no está conectada.';
   if(parar){calCebar(false);return'Cebado parado.'}
@@ -1659,6 +1691,7 @@ function vozInterpreta(frase){
   const orden=!pregunta&&(enc||apa||sube||baja||pon||frio||calor||modoCorto);
   if(/^ no /.test(t)||orden&&hay('no|nunca|tampoco'))return'Vale, no hago nada.';
   if(hay('ceba|cebar|cebame|cebes|cebala|cebarla|cebalo|cebado|cebe|purga|purgar|purgala'))return vozCebar(hay('para|parar|paralo|detener|deten|quita|corta|cortar')||apa);
+  {const r=vozMaps(t,hay);if(r)return r}
   if([dNev,dCal,dLuz,dAgua,dCam].filter(Boolean).length>1)return'Dime una sola cosa cada vez.';
   if(dLuz)return'Las luces todavía no están conectadas. Los botones de la app son de muestra.';
   if(dAgua)return'El agua todavía no está conectada. Los datos y botones de la app son de muestra.';
