@@ -1658,8 +1658,8 @@ function vozInterpreta(frase){
   const modoCorto=hay('modo (ahorro|eco|maximo|max)')||/^ (la )?nevera (a|al|en) /.test(t);
   const orden=!pregunta&&(enc||apa||sube||baja||pon||frio||calor||modoCorto);
   if(/^ no /.test(t)||orden&&hay('no|nunca|tampoco'))return'Vale, no hago nada.';
+  if(hay('ceba|cebar|cebame|cebes|cebala|cebarla|cebalo|cebado|cebe|purga|purgar|purgala'))return vozCebar(hay('para|parar|paralo|detener|deten|quita|corta|cortar')||apa);
   if([dNev,dCal,dLuz,dAgua,dCam].filter(Boolean).length>1)return'Dime una sola cosa cada vez.';
-  if(hay('ceba|cebar|cebala|cebarla|cebalo|cebado|cebe|purga|purgar|purgala'))return vozCebar(hay('para|parar|paralo|detener|deten|quita|corta|cortar')||apa);
   if(dLuz)return'Las luces todavía no están conectadas. Los botones de la app son de muestra.';
   if(dAgua)return'El agua todavía no está conectada. Los datos y botones de la app son de muestra.';
   if(dCal)return vozCalef(orden&&enc&&!apa,orden&&apa&&!enc,orden);
