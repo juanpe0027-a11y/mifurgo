@@ -485,7 +485,7 @@
             <div class="row"><div><div class="t">Encender por la mañana</div><div class="d">Todos los días a las <input type="time" class="hora" data-hora="prog1" value="07:00" aria-label="Hora de encender"></div></div><button class="switch" data-sw="prog1"></button></div>
             <div class="row"><div><div class="t">Apagar por la noche</div><div class="d">Todos los días a las <input type="time" class="hora" data-hora="prog2" value="00:30" aria-label="Hora de apagar"></div></div><button class="switch on" data-sw="prog2"></button></div>
             <div class="row"><div><div class="t">Apagar si la batería baja</div><div class="d">Por debajo de 12,2 V</div></div><button class="switch on" data-sw="prog3"></button></div>
-            <p class="sub" style="margin-top:10px">Se guarda en este móvil. De momento la app solo lee la calefacción: no la enciende ni la apaga.</p>
+            <p class="sub" style="margin-top:10px">Se guarda en este móvil. De momento la programación no enciende ni apaga la calefacción: hazlo con el botón.</p>
           </div>
         </div>
       </div>
@@ -817,8 +817,15 @@ function calMensaje(k,v){
   else if(k==='datos'&&v){try{cal.d=JSON.parse(v)}catch(e){}}
   else if(k==='aviso'&&v){toast(v);return}
   renderHeater()}
+/* orden real al ESP (sin retener: si nadie la escucha en ese momento, se pierde) */
+function calOrden(enc){
+  if(!calReal()||!nevCli){toast('La calefacción todavía no está conectada');return false}
+  nevCli.publish(PREF+'calefaccion/cambiar/orden',enc?'encender':'apagar',{qos:0,retain:false});
+  toast(enc?'Mandando encender…':'Mandando apagar…');return true}
 $('hPower').onclick=()=>{
-  toast(calReal()?'De momento solo se lee: enciende y apaga con el mando':'La calefacción todavía no está conectada')};
+  if(!calReal()){toast('La calefacción todavía no está conectada');return}
+  const enc=!cal.d.encendida;
+  if(confirm('¿Seguro que quieres '+(enc?'ENCENDER':'APAGAR')+' la calefacción?'))calOrden(enc)};
 document.querySelectorAll('#hModeSeg button').forEach(b=>b.onclick=()=>{if(calReal()){toast('El modo se cambia en el mando');return}S.heater.mode=b.dataset.m;renderHeater()});
 
 /* ---------- nevera ---------- */
@@ -1520,7 +1527,10 @@ function vozPoder(on){
 function vozCalef(enc,apa,orden){
   const real=typeof calReal==='function'&&calReal();
   if(!real)return'La calefacción todavía no está conectada.';
-  if(enc||apa)return'De momento solo puedo leer la calefacción. Enciéndela o apágala con el mando.';
+  if(enc||apa){const on=!!enc;
+    if(!!cal.d.encendida===on)return'La calefacción ya está '+(on?'encendida.':'apagada.');
+    return vozPide('¿Seguro que quieres '+(on?'encender':'apagar')+' la calefacción?',()=>
+      calOrden(on)?'Orden enviada: '+(on?'encender':'apagar')+' la calefacción.':'No he podido mandar la orden.')}
   if(orden)return'Desde aquí solo puedo encender o apagar la calefacción. La temperatura se cambia en el mando.';
   return'La calefacción está '+(cal.d.encendida?'encendida.':'apagada.')}
 /* devuelve la respuesta; las órdenes se mandan con las mismas funciones que los botones */
