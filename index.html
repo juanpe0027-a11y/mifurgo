@@ -58,6 +58,12 @@
   .head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
   .head h2{margin:0}
   .sub{color:var(--muted);font-size:13px}
+  details.plega>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  details.plega>summary::-webkit-details-marker{display:none}
+  details.plega>summary h2{margin:0}
+  details.plega>summary::after{content:'';width:10px;height:10px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg);transition:transform .2s;flex:none;margin-right:4px}
+  details.plega[open]>summary::after{transform:rotate(-135deg)}
+  details.plega[open]>summary{margin-bottom:12px}
   .pill{display:inline-flex;align-items:center;gap:8px;background:var(--card2);border-radius:999px;padding:7px 12px;font-size:13px;color:#D6E4F2}
   .pill i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
   .pill.off i{background:#555;box-shadow:none}
@@ -475,30 +481,35 @@
               <span>Bujía</span><b id="hGlow">--</b>
               <span>Bomba de gasoil</span><b id="hPump">--</b>
             </div>
+          </div>
+          <details class="card plega" id="hPlErr">
+            <summary><h2>Errores <span id="hErrN" class="sub" style="font-weight:400"></span></h2></summary>
             <div id="hErrBox" style="display:none;margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(255,77,77,.12);border:1px solid rgba(255,77,77,.45)">
               <div id="hErrTit" style="font-weight:700;color:#ff6b6b;font-size:1.05em"></div>
               <div id="hErrTxt" style="margin-top:6px;line-height:1.4"></div>
             </div>
-          </div>
-          <div class="card">
-            <h2>Cebar gasoil</h2>
+            <div class="sub" style="margin:14px 0 6px">Historial (se guarda en la Raspberry)</div>
+            <div id="hErrHist" class="kv"><span>—</span><b></b></div>
+          </details>
+          <details class="card plega" id="hPlCeb">
+            <summary><h2>Cebar gasoil</h2></summary>
             <p class="sub">La bomba echa gasoil para llenar el tubo (después de quedarse sin gasoil o cambiar el filtro). Solo funciona con la calefacción apagada.</p>
             <div class="fila" style="margin-top:10px"><button class="btn" id="hCebar">Cebar 30 segundos</button><button class="btn sec" id="hCebarStop">Parar</button></div>
             <p class="sub" id="hCebarEst" style="margin-top:8px"></p>
-          </div>
-          <div class="card">
-            <h2>Altitud</h2>
+          </details>
+          <details class="card plega" id="hPlAlt">
+            <summary><h2>Altitud</h2></summary>
             <p class="sub">En la montaña hay menos aire: con la altitud bien puesta la calefacción echa menos gasoil y no ahoga la llama.</p>
             <div class="fila" style="margin-top:10px"><select id="hAlt" class="hora" aria-label="Altitud" style="flex:1"><option value="0">La que manda el mando</option></select></div>
             <p class="sub" id="hAltEst" style="margin-top:8px">—</p>
-          </div>
-          <div class="card">
-            <h2>Programación</h2>
+          </details>
+          <details class="card plega" id="hPlProg">
+            <summary><h2>Programación</h2></summary>
             <div class="row"><div><div class="t">Encender por la mañana</div><div class="d">Todos los días a las <input type="time" class="hora" data-hora="prog1" value="07:00" aria-label="Hora de encender"></div></div><button class="switch" data-sw="prog1"></button></div>
             <div class="row"><div><div class="t">Apagar por la noche</div><div class="d">Todos los días a las <input type="time" class="hora" data-hora="prog2" value="00:30" aria-label="Hora de apagar"></div></div><button class="switch on" data-sw="prog2"></button></div>
             <div class="row"><div><div class="t">Apagar si la batería baja</div><div class="d">Por debajo de 12,2 V</div></div><button class="switch on" data-sw="prog3"></button></div>
             <p class="sub" style="margin-top:10px">Se guarda en este móvil. De momento la programación no enciende ni apaga la calefacción: hazlo con el botón.</p>
-          </div>
+          </details>
         </div>
       </div>
     </section>
@@ -817,7 +828,7 @@ function calRender(){const d=cal.d,e=CAL_EST[d.estado]||'—',er=CAL_ERR[d.error
   $('hErr').textContent=calCod(d.error);
   {const n=d.error>=2?d.error:(d.error_guardado>=2?d.error_guardado:0);$('hErrBox').style.display=n?'':'none';
    if(n){$('hErrTit').textContent=(d.error>=2?'Error ahora: ':'Último error guardado: ')+calCod(n);$('hErrTxt').textContent=CAL_AYUDA[n]||'Error que no conozco. Mira el manual de la calefacción.'}
-   if(d.error>=2&&cal.avisado!==d.error){cal.avisado=d.error;toast('Calefacción: '+calCod(d.error))}if(d.error<2)cal.avisado=0}$('hErr2').textContent=d.error_guardado==null?'—':calCod(d.error_guardado);
+   if(d.error>=2&&cal.avisado!==d.error){cal.avisado=d.error;toast('Calefacción: '+calCod(d.error));$('hPlErr').open=true}if(d.error<2)cal.avisado=0}$('hErr2').textContent=d.error_guardado==null?'—':calCod(d.error_guardado);
   $('hFan').textContent=d.ventilador==null?'—':d.ventilador+' rpm'+(d.ventilador_v?' · '+fmt(d.ventilador_v,1)+' V':'');
   $('hGlow').textContent=d.bujia_v==null?'—':(d.bujia_v||d.bujia_a?fmt(d.bujia_v,1)+' V · '+fmt(d.bujia_a,1)+' A':'apagada');
   $('hPump').textContent=d.bomba==null?'—':fmt(d.bomba,1)+' Hz'+(d.bomba_pedida?' (pedida '+fmt(d.bomba_pedida,1)+' Hz)':'');
@@ -828,6 +839,14 @@ function calRender(){const d=cal.d,e=CAL_EST[d.estado]||'—',er=CAL_ERR[d.error
     $('hAltEst').textContent='El mando manda '+m(d.altitud_mando)+(ap>0?' · la app manda '+m(ap):' · la app no cambia nada')}
   $('hCebarEst').textContent=d.cebando?'Cebando ahora… bomba a '+fmt(d.bomba,1)+' Hz':'';
   $('hState').lastChild.textContent=d.error>=2?'Error E-'+String(d.error-1).padStart(2,'0'):e;$('hState').classList.toggle('err',d.error>=2);$('hState').classList.toggle('off',!d.encendida)}
+/* historial de errores que guarda la Raspberry: [hora, código, 'ahora'|'guardado', voltios, estado] */
+function calHist(e){
+  const h=$('hErrHist');h.textContent='';
+  $('hErrN').textContent=e.length?'('+e.length+')':'';
+  if(!e.length){h.innerHTML='<span>Ningún error apuntado</span><b></b>';return}
+  e.forEach(([t,c,tipo,vv])=>{const s=document.createElement('span'),b=document.createElement('b');
+    s.textContent=new Date(t*1000).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+(tipo==='guardado'?' (visto guardado)':'');
+    b.textContent=calCod(c)+(vv?' · '+fmt(vv,1)+' V':'');h.append(s,b)})}
 function calMensaje(k,v){
   if(k==='status')cal.esp=v==='online';else if(k==='conectada')cal.enlace=v==='ON';
   else if(k==='datos'&&v){try{cal.d=JSON.parse(v)}catch(e){}}
@@ -841,14 +860,15 @@ function calOrden(enc){
 $('hCebar').onclick=()=>{
   if(!calReal()||!nevCli){toast('La calefacción todavía no está conectada');return}
   if(cal.d.estado!==0){toast('Para cebar, la calefacción tiene que estar apagada');return}
-  if(confirm('¿Cebar gasoil 30 segundos? La bomba hará tic-tic.'))nevCli.publish(PREF+'calefaccion/cambiar/orden','cebar:30',{qos:0,retain:false})};
+  if(confirm('¿Cebar gasoil 30 segundos? La bomba hará tic-tic.'))calCebar(true)};
+function calCebar(si){if(nevCli)nevCli.publish(PREF+'calefaccion/cambiar/orden',si?'cebar:30':'parar_cebado',{qos:0,retain:false})}
 for(let a=0;a<=5000;a+=250){const o=document.createElement('option');o.value=a||1;o.textContent=(a||0)+' m'+(a===0?' (nivel del mar)':'');$('hAlt').appendChild(o)}
 $('hAlt').onchange=()=>{
   if(!calReal()||!nevCli){toast('La calefacción todavía no está conectada');return}
   const v=$('hAlt').value;
   nevCli.publish(PREF+'calefaccion/cambiar/altitud',v,{qos:1,retain:true});
   toast(v==='0'?'Altitud: la del mando':'Altitud puesta: '+(v==='1'?0:v)+' m')};
-$('hCebarStop').onclick=()=>{if(nevCli)nevCli.publish(PREF+'calefaccion/cambiar/orden','parar_cebado',{qos:0,retain:false})};
+$('hCebarStop').onclick=()=>calCebar(false);
 $('hPower').onclick=()=>{
   if(!calReal()){toast('La calefacción todavía no está conectada');return}
   const enc=!cal.d.encendida;
@@ -1560,6 +1580,12 @@ function vozCalef(enc,apa,orden){
       calOrden(on)?'Orden enviada: '+(on?'encender':'apagar')+' la calefacción.':'No he podido mandar la orden.')}
   if(orden)return'Desde aquí solo puedo encender o apagar la calefacción. La temperatura se cambia en el mando.';
   return'La calefacción está '+(cal.d.encendida?'encendida.':'apagada.')}
+function vozCebar(parar){
+  if(!(typeof calReal==='function'&&calReal())||!nevCli)return'La calefacción todavía no está conectada.';
+  if(parar){calCebar(false);return'Cebado parado.'}
+  if(cal.d.cebando)return'Ya está cebando.';
+  if(cal.d.estado!==0)return'Para cebar, la calefacción tiene que estar apagada.';
+  return vozPide('¿Cebo gasoil 30 segundos?',()=>{calCebar(true);return'Cebando gasoil 30 segundos.'})}
 /* devuelve la respuesta; las órdenes se mandan con las mismas funciones que los botones */
 function vozInterpreta(frase){
   const t=vozNorm(frase),hay=r=>new RegExp(' (?:'+r+') ').test(t);
@@ -1582,6 +1608,7 @@ function vozInterpreta(frase){
   const orden=!pregunta&&(enc||apa||sube||baja||pon||frio||calor||modoCorto);
   if(/^ no /.test(t)||orden&&hay('no|nunca|tampoco'))return'Vale, no hago nada.';
   if([dNev,dCal,dLuz,dAgua,dCam].filter(Boolean).length>1)return'Dime una sola cosa cada vez.';
+  if(hay('ceba|cebar|cebala|cebarla|cebalo|cebado|cebe|purga|purgar|purgala'))return vozCebar(hay('para|parar|paralo|detener|deten|quita|corta|cortar')||apa);
   if(dLuz)return'Las luces todavía no están conectadas. Los botones de la app son de muestra.';
   if(dAgua)return'El agua todavía no está conectada. Los datos y botones de la app son de muestra.';
   if(dCal)return vozCalef(orden&&enc&&!apa,orden&&apa&&!enc,orden);
@@ -1670,6 +1697,7 @@ if(window.mqtt){
     if(t.startsWith(PREF+'calefaccion/')){const kc=t.slice((PREF+'calefaccion/').length);if(!kc.startsWith('cambiar/'))calMensaje(kc,v);return}
     if(t.startsWith(CEREBRO)){
       const k=t.slice(CEREBRO.length);
+      if(k==='calefaccion_errores'){try{calHist(JSON.parse(v).e||[])}catch(e){}return}
       if(k==='status'){esp.cerebro=v==='online';conex.pi=esp.cerebro;conexRender();espEstado()}
       else if(k==='visto'&&v)vistoPon('pi',+v*1000);
       else if(k==='senal_4g'&&v){try{red.s4g=JSON.parse(v)}catch(e){}}
