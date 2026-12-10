@@ -61,6 +61,7 @@
   .pill{display:inline-flex;align-items:center;gap:8px;background:var(--card2);border-radius:999px;padding:7px 12px;font-size:13px;color:#D6E4F2}
   .pill i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
   .pill.off i{background:#555;box-shadow:none}
+  .pill.err{color:#ff6b6b}.pill.err i{background:#ff4d4d;box-shadow:0 0 8px #ff4d4d}
   .pill.warn i{background:var(--amber);box-shadow:0 0 8px var(--amber)}
   .pills{display:flex;gap:8px;flex-wrap:wrap}
 
@@ -468,6 +469,11 @@
               <span>Temperatura del calentador</span><b id="hCase">--</b>
               <span>Voltaje</span><b id="hVolt">--</b>
               <span>Estado</span><b id="hSt">--</b>
+              <span>Error ahora</span><b id="hErr">--</b>
+              <span>Último error guardado</span><b id="hErr2">--</b>
+              <span>Ventilador</span><b id="hFan">--</b>
+              <span>Bujía</span><b id="hGlow">--</b>
+              <span>Bomba de gasoil</span><b id="hPump">--</b>
             </div>
           </div>
           <div class="card">
@@ -475,7 +481,7 @@
             <div class="row"><div><div class="t">Encender por la mañana</div><div class="d">Todos los días a las <input type="time" class="hora" data-hora="prog1" value="07:00" aria-label="Hora de encender"></div></div><button class="switch" data-sw="prog1"></button></div>
             <div class="row"><div><div class="t">Apagar por la noche</div><div class="d">Todos los días a las <input type="time" class="hora" data-hora="prog2" value="00:30" aria-label="Hora de apagar"></div></div><button class="switch on" data-sw="prog2"></button></div>
             <div class="row"><div><div class="t">Apagar si la batería baja</div><div class="d">Por debajo de 12,2 V</div></div><button class="switch on" data-sw="prog3"></button></div>
-            <p class="sub" style="margin-top:10px">Se guarda en este móvil. Todavía no enciende ni apaga nada: falta conectar la calefacción.</p>
+            <p class="sub" style="margin-top:10px">Se guarda en este móvil. De momento la app solo lee la calefacción: no la enciende ni la apaga.</p>
           </div>
         </div>
       </div>
@@ -761,13 +767,38 @@ function renderHeater(){
   /* la calefacción aún no está conectada: no se inventan datos */
   $('hIn').textContent='—';$('hOut').textContent='—';$('hCase').textContent='—';
   $('hVolt').textContent=S.batt.desdeNevera?fmt(S.batt.v,1)+' V':'—';
-  $('hSt').textContent='Sin conectar';
+  $('hSt').textContent='Sin conectar';['hErr','hErr2','hFan','hGlow','hPump'].forEach(i=>$(i).textContent='—');if(calReal()){calRender();return}
   $('hState').lastChild.textContent='Sin conectar';$('hState').classList.add('off');
 }
-$('hPlus').onclick=()=>{const h=S.heater;if(h.mode==='termo')h.target=Math.min(32,h.target+1);else h.level=Math.min(10,h.level+1);renderHeater()};
-$('hMinus').onclick=()=>{const h=S.heater;if(h.mode==='termo')h.target=Math.max(8,h.target-1);else h.level=Math.max(1,h.level-1);renderHeater()};
-$('hPower').onclick=()=>toast('La calefacción todavía no está conectada');
-document.querySelectorAll('#hModeSeg button').forEach(b=>b.onclick=()=>{S.heater.mode=b.dataset.m;renderHeater()});
+$('hPlus').onclick=()=>{if(calReal()){toast('La temperatura se cambia en el mando');return}const h=S.heater;if(h.mode==='termo')h.target=Math.min(32,h.target+1);else h.level=Math.min(10,h.level+1);renderHeater()};
+$('hMinus').onclick=()=>{if(calReal()){toast('La temperatura se cambia en el mando');return}const h=S.heater;if(h.mode==='termo')h.target=Math.max(8,h.target-1);else h.level=Math.max(1,h.level-1);renderHeater()};
+/* CALEFACCIÓN REAL: ESP32 en el cable azul (furgo-CLAVE/calefaccion/...) */
+const cal={esp:false,enlace:false,d:null};
+function calReal(){return typeof cal!=='undefined'&&cal.esp&&cal.enlace&&!!cal.d}
+const CAL_EST=['Apagada','Arrancando','Precalentando','Fallo al arrancar: reintenta','Encendiendo la llama','Funcionando','Orden de apagar recibida','Apagándose','Enfriándose'];
+const CAL_ERR={2:'batería baja',3:'voltaje alto',4:'bujía',5:'bomba',6:'demasiado caliente',7:'ventilador',8:'cable del mando',9:'se apagó la llama',10:'sensor de temperatura',11:'no enciende',12:'primer intento fallido',13:'exceso de gasoil'};
+/* código como sale en el mando: E-01 = 2, E-02 = 3 ... */
+function calCod(n){return n>=2?'E-'+String(n-1).padStart(2,'0')+' · '+(CAL_ERR[n]||'error desconocido'):'Sin error'}
+function calRender(){const d=cal.d,e=CAL_EST[d.estado]||'—',er=CAL_ERR[d.error];
+  $('hDial').classList.toggle('off',!d.encendida);$('hPower').classList.toggle('on',!!d.encendida);
+  $('hVal').textContent=d.modo===0x32?d.pedido+'°':fmt(d.pedido/10,1);$('hLbl').textContent=d.modo===0x32?'objetivo (puesto en el mando)':'Hz de bomba (puesto en el mando)';
+  document.querySelectorAll('#hModeSeg button').forEach(b=>b.classList.toggle('sel',(b.dataset.m==='termo')===(d.modo===0x32)));
+  $('hIn').textContent=d.interior!=null?d.interior+' °C (sensor del mando)':S.inside==null?'—':fmt(S.inside)+' °C';
+  $('hErr').textContent=calCod(d.error);$('hErr2').textContent=d.error_guardado==null?'—':calCod(d.error_guardado);
+  $('hFan').textContent=d.ventilador==null?'—':d.ventilador+' rpm'+(d.ventilador_v?' · '+fmt(d.ventilador_v,1)+' V':'');
+  $('hGlow').textContent=d.bujia_v==null?'—':(d.bujia_v||d.bujia_a?fmt(d.bujia_v,1)+' V · '+fmt(d.bujia_a,1)+' A':'apagada');
+  $('hPump').textContent=d.bomba==null?'—':fmt(d.bomba,1)+' Hz'+(d.bomba_pedida?' (pedida '+fmt(d.bomba_pedida,1)+' Hz)':'');
+  $('hCase').textContent=d.calentador+' °C';$('hVolt').textContent=fmt(d.voltios,1)+' V';
+  $('hSt').textContent=e;
+  $('hState').lastChild.textContent=d.error>=2?'Error E-'+String(d.error-1).padStart(2,'0'):e;$('hState').classList.toggle('err',d.error>=2);$('hState').classList.toggle('off',!d.encendida)}
+function calMensaje(k,v){
+  if(k==='status')cal.esp=v==='online';else if(k==='conectada')cal.enlace=v==='ON';
+  else if(k==='datos'&&v){try{cal.d=JSON.parse(v)}catch(e){}}
+  else if(k==='aviso'&&v){toast(v);return}
+  renderHeater()}
+$('hPower').onclick=()=>{
+  toast(calReal()?'De momento solo se lee: enciende y apaga con el mando':'La calefacción todavía no está conectada')};
+document.querySelectorAll('#hModeSeg button').forEach(b=>b.onclick=()=>{if(calReal()){toast('El modo se cambia en el mando');return}S.heater.mode=b.dataset.m;renderHeater()});
 
 /* ---------- nevera ---------- */
 function renderFridge(){
@@ -1468,9 +1499,7 @@ function vozPoder(on){
 function vozCalef(enc,apa,orden){
   const real=typeof calReal==='function'&&calReal();
   if(!real)return'La calefacción todavía no está conectada.';
-  if(enc||apa)return vozPide('¿Seguro que quieres '+(enc?'encender':'apagar')+' la calefacción?',()=>{
-    if(!nevCli||!nevCli.connected||!calReal())return'La calefacción no está conectada. No he mandado nada.';
-    nevCli.publish(PREF+'calefaccion/cambiar/encendida',enc?'ON':'OFF');return'Orden enviada: '+(enc?'encender':'apagar')+' la calefacción.'});
+  if(enc||apa)return'De momento solo puedo leer la calefacción. Enciéndela o apágala con el mando.';
   if(orden)return'Desde aquí solo puedo encender o apagar la calefacción. La temperatura se cambia en el mando.';
   return'La calefacción está '+(cal.d.encendida?'encendida.':'apagada.')}
 /* devuelve la respuesta; las órdenes se mandan con las mismas funciones que los botones */
@@ -1569,7 +1598,7 @@ try{speechSynthesis.getVoices()}catch(e){}
 if(window.mqtt){
   const cli=mqtt.connect('wss://broker.hivemq.com:8884/mqtt',{clientId:'furgo-app-'+Math.random().toString(16).slice(2,10),reconnectPeriod:4000,connectTimeout:10000});
   nevCli=cli;
-  cli.on('connect',()=>{conex.net=true;conexRender();espPill('Esperando a la cámara…','warn');cli.subscribe([PREF+'cam2/red',PREF+'cam2/status',ESP_BASE+'#',CEREBRO+'#',NEV+'#'])});
+  cli.on('connect',()=>{conex.net=true;conexRender();espPill('Esperando a la cámara…','warn');cli.subscribe([PREF+'cam2/red',PREF+'cam2/status',ESP_BASE+'#',CEREBRO+'#',NEV+'#',PREF+'calefaccion/#'])});
   cli.on('offline',()=>{conex.net=false;conexRender();espPill('Sin internet','off')});
   cli.on('reconnect',()=>{conex.net='medio';conexRender()});
   cli.on('error',()=>espPill('Sin conexión al servidor','off'));
@@ -1580,6 +1609,7 @@ if(window.mqtt){
     wifiMensaje(t,v);if(t.startsWith(PREF+'cam2/'))return;
     if(pk&&!pk.retain){if(t.startsWith(NEV))vistoPon('nev',Date.now());else if(t.startsWith(CEREBRO))vistoPon('pi',Date.now())}
     if(t.startsWith(NEV)){if(!t.startsWith(NEV+'cambiar/'))nevMensaje(t.slice(NEV.length),v);return}
+    if(t.startsWith(PREF+'calefaccion/')){const kc=t.slice((PREF+'calefaccion/').length);if(!kc.startsWith('cambiar/'))calMensaje(kc,v);return}
     if(t.startsWith(CEREBRO)){
       const k=t.slice(CEREBRO.length);
       if(k==='status'){esp.cerebro=v==='online';conex.pi=esp.cerebro;conexRender();espEstado()}
