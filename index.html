@@ -487,6 +487,12 @@
             <p class="sub" id="hCebarEst" style="margin-top:8px"></p>
           </div>
           <div class="card">
+            <h2>Altitud</h2>
+            <p class="sub">En la montaña hay menos aire: con la altitud bien puesta la calefacción echa menos gasoil y no ahoga la llama.</p>
+            <div class="fila" style="margin-top:10px"><select id="hAlt" class="hora" aria-label="Altitud" style="flex:1"><option value="0">La que manda el mando</option></select></div>
+            <p class="sub" id="hAltEst" style="margin-top:8px">—</p>
+          </div>
+          <div class="card">
             <h2>Programación</h2>
             <div class="row"><div><div class="t">Encender por la mañana</div><div class="d">Todos los días a las <input type="time" class="hora" data-hora="prog1" value="07:00" aria-label="Hora de encender"></div></div><button class="switch" data-sw="prog1"></button></div>
             <div class="row"><div><div class="t">Apagar por la noche</div><div class="d">Todos los días a las <input type="time" class="hora" data-hora="prog2" value="00:30" aria-label="Hora de apagar"></div></div><button class="switch on" data-sw="prog2"></button></div>
@@ -817,6 +823,9 @@ function calRender(){const d=cal.d,e=CAL_EST[d.estado]||'—',er=CAL_ERR[d.error
   $('hPump').textContent=d.bomba==null?'—':fmt(d.bomba,1)+' Hz'+(d.bomba_pedida?' (pedida '+fmt(d.bomba_pedida,1)+' Hz)':'');
   $('hCase').textContent=d.calentador+' °C';$('hVolt').textContent=fmt(d.voltios,1)+' V';
   $('hSt').textContent=d.cebando?'Cebando gasoil':e;
+  if(d.altitud_mando!=null){const ap=d.altitud_app||0,m=v=>(v<=1?0:v)+' m';
+    if(document.activeElement!==$('hAlt'))$('hAlt').value=String(ap>0&&ap%250&&ap!==1?0:ap);
+    $('hAltEst').textContent='El mando manda '+m(d.altitud_mando)+(ap>0?' · la app manda '+m(ap):' · la app no cambia nada')}
   $('hCebarEst').textContent=d.cebando?'Cebando ahora… bomba a '+fmt(d.bomba,1)+' Hz':'';
   $('hState').lastChild.textContent=d.error>=2?'Error E-'+String(d.error-1).padStart(2,'0'):e;$('hState').classList.toggle('err',d.error>=2);$('hState').classList.toggle('off',!d.encendida)}
 function calMensaje(k,v){
@@ -833,6 +842,12 @@ $('hCebar').onclick=()=>{
   if(!calReal()||!nevCli){toast('La calefacción todavía no está conectada');return}
   if(cal.d.estado!==0){toast('Para cebar, la calefacción tiene que estar apagada');return}
   if(confirm('¿Cebar gasoil 30 segundos? La bomba hará tic-tic.'))nevCli.publish(PREF+'calefaccion/cambiar/orden','cebar:30',{qos:0,retain:false})};
+for(let a=0;a<=5000;a+=250){const o=document.createElement('option');o.value=a||1;o.textContent=(a||0)+' m'+(a===0?' (nivel del mar)':'');$('hAlt').appendChild(o)}
+$('hAlt').onchange=()=>{
+  if(!calReal()||!nevCli){toast('La calefacción todavía no está conectada');return}
+  const v=$('hAlt').value;
+  nevCli.publish(PREF+'calefaccion/cambiar/altitud',v,{qos:1,retain:true});
+  toast(v==='0'?'Altitud: la del mando':'Altitud puesta: '+(v==='1'?0:v)+' m')};
 $('hCebarStop').onclick=()=>{if(nevCli)nevCli.publish(PREF+'calefaccion/cambiar/orden','parar_cebado',{qos:0,retain:false})};
 $('hPower').onclick=()=>{
   if(!calReal()){toast('La calefacción todavía no está conectada');return}
