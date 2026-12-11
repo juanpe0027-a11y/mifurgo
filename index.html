@@ -754,8 +754,7 @@ const S={
   batt:{v:13.12, a:-3.4, capAh:300},
   sw:{pump:true, boiler:false, greyAlert:true, freshAlert:true, prog1:false, prog2:true, prog3:true, flock:false},
   lights:[
-    {name:'Techo', on:true},{name:'Cocina', on:false},{name:'Cama', on:true},
-    {name:'Puerta lateral', on:false},{name:'Toldo exterior', on:false},{name:'Suelo', on:false},
+    {name:'Techo', id:'luz1', on:false},{name:'Puerta lateral', id:'luz2', on:false},
   ],
   cams:[
     {name:'Cámara 1', hue:210, real:true, id:'cam1'},{name:'Cámara 2', hue:30, real:true, id:'cam2'},
@@ -1031,9 +1030,19 @@ function renderLights(){
   const g=$('lgrid');g.innerHTML='';
   S.lights.forEach(l=>{const b=document.createElement('button');b.className='light'+(l.on?' on':'');
     b.innerHTML=bulb+'<span>'+l.name+'<small>'+(l.on?'Encendida':'Apagada')+'</small></span>';
-    b.onclick=()=>{l.on=!l.on;renderLights()};g.appendChild(b)});
+    b.onclick=()=>luzOrden(l,!l.on);g.appendChild(b)});
 }
-$('allOff').onclick=()=>{S.lights.forEach(l=>l.on=false);renderLights();toast('Todas las luces apagadas')};
+/* luces reales: ESP furgo-luces con 2 relés (luz1 = techo, luz2 = puerta lateral) */
+let luzEsp=false;
+function luzOrden(l,on,callado){
+  if(!nevCli||!nevCli.connected){toast('Sin conexión');return false}
+  if(!luzEsp)toast('El ESP de las luces no está conectado');
+  nevCli.publish(PREF+'luces/cambiar/'+l.id,on?'ON':'OFF',{qos:0,retain:false});
+  if(!callado&&luzEsp)toast(l.name+(on?': encendiendo':': apagando'));return true}
+function luzMensaje(k,v){
+  if(k==='status'){luzEsp=v==='online';return}
+  const l=S.lights.find(x=>x.id===k);if(l){l.on=v==='ON';renderLights()}}
+$('allOff').onclick=()=>{S.lights.forEach(l=>luzOrden(l,false,true));toast('Apagando todas las luces')};
 
 /* ---------- CÁMARAS ----------
    Cámaras reales: en la lista se ve una FOTO reciente (unos 15 KB, se
@@ -1637,6 +1646,13 @@ function vozPoder(on){
     const mal=vozNevMal();if(mal)return mal+' No he mandado nada.';
     if(!nevOrden('encendida',on?'ON':'OFF','Nevera '+(on?'encendiéndose':'apagándose')))return'No he podido mandar la orden.';
     S.fridge.on=on;renderFridge();return'Orden enviada: '+(on?'encender':'apagar')+' la nevera.'})}
+function vozLuz(hay,enc,apa){
+  let ls=S.lights;
+  if(hay('techo|arriba'))ls=[S.lights[0]];else if(hay('puerta|lateral|entrada'))ls=[S.lights[1]];
+  const nom=ls.length>1?'las luces':'la luz '+(ls[0].id==='luz1'?'del techo':'de la puerta lateral');
+  if(!enc&&!apa)return ls.map(l=>l.name+(l.on?' encendida':' apagada')).join('. ')+'.';
+  if(!luzEsp)return'Las luces no están conectadas ahora.';
+  ls.forEach(l=>luzOrden(l,enc&&!apa,true));return(enc&&!apa?'Enciendo ':'Apago ')+nom+'.'}
 function vozCalef(enc,apa,orden){
   const real=typeof calReal==='function'&&calReal();
   if(!real)return'La calefacción todavía no está conectada.';
@@ -1693,7 +1709,7 @@ function vozInterpreta(frase){
   if(hay('ceba|cebar|cebame|cebes|cebala|cebarla|cebalo|cebado|cebe|purga|purgar|purgala'))return vozCebar(hay('para|parar|paralo|detener|deten|quita|corta|cortar')||apa);
   {const r=vozMaps(t,hay);if(r)return r}
   if([dNev,dCal,dLuz,dAgua,dCam].filter(Boolean).length>1)return'Dime una sola cosa cada vez.';
-  if(dLuz)return'Las luces todavía no están conectadas. Los botones de la app son de muestra.';
+  if(dLuz)return vozLuz(hay,orden&&enc,orden&&apa);
   if(dAgua)return'El agua todavía no está conectada. Los datos y botones de la app son de muestra.';
   if(dCal)return vozCalef(orden&&enc&&!apa,orden&&apa&&!enc,orden);
   if(dNev||!dCam&&!dPla&&!dBat&&!dRpi&&orden&&hay('modo')){
@@ -1767,7 +1783,7 @@ try{speechSynthesis.getVoices()}catch(e){}
 if(window.mqtt){
   const cli=mqtt.connect('wss://broker.hivemq.com:8884/mqtt',{clientId:'furgo-app-'+Math.random().toString(16).slice(2,10),reconnectPeriod:4000,connectTimeout:10000});
   nevCli=cli;
-  cli.on('connect',()=>{conex.net=true;conexRender();espPill('Esperando a la cámara…','warn');cli.subscribe([PREF+'cam2/red',PREF+'cam2/status',ESP_BASE+'#',CEREBRO+'#',NEV+'#',PREF+'calefaccion/#'])});
+  cli.on('connect',()=>{conex.net=true;conexRender();espPill('Esperando a la cámara…','warn');cli.subscribe([PREF+'cam2/red',PREF+'cam2/status',ESP_BASE+'#',CEREBRO+'#',NEV+'#',PREF+'calefaccion/#',PREF+'luces/#'])});
   cli.on('offline',()=>{conex.net=false;conexRender();espPill('Sin internet','off')});
   cli.on('reconnect',()=>{conex.net='medio';conexRender()});
   cli.on('error',()=>espPill('Sin conexión al servidor','off'));
@@ -1778,6 +1794,7 @@ if(window.mqtt){
     wifiMensaje(t,v);if(t.startsWith(PREF+'cam2/'))return;
     if(pk&&!pk.retain){if(t.startsWith(NEV))vistoPon('nev',Date.now());else if(t.startsWith(CEREBRO))vistoPon('pi',Date.now())}
     if(t.startsWith(NEV)){if(!t.startsWith(NEV+'cambiar/'))nevMensaje(t.slice(NEV.length),v);return}
+    if(t.startsWith(PREF+'luces/')){const kl=t.slice((PREF+'luces/').length);if(!kl.startsWith('cambiar/'))luzMensaje(kl,v);return}
     if(t.startsWith(PREF+'calefaccion/')){const kc=t.slice((PREF+'calefaccion/').length);if(!kc.startsWith('cambiar/'))calMensaje(kc,v);return}
     if(t.startsWith(CEREBRO)){
       const k=t.slice(CEREBRO.length);
